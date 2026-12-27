@@ -54,11 +54,42 @@ if (!repo) {
     .catch(() => {});
 }
 
-// The register already knows whoever signs it.
+// The register already knows whoever signs it. Each new letter is written in
+// ink; letters that are already there stay as they are.
 const name = document.getElementById('name');
+const signed = document.getElementById('signed');
+let written = '';
+function write(text) {
+  let kept = 0;
+  while (kept < written.length && written[kept] === text[kept]) kept++;
+  const spoken = document.createElement('span');
+  spoken.className = 'sr';
+  spoken.textContent = text;
+  const old = [...signed.querySelectorAll('.stroke')].slice(0, kept);
+  const fresh = [...text.slice(kept)].map((letter, i) => {
+    const it = document.createElement('span');
+    it.className = 'stroke';
+    it.ariaHidden = 'true';
+    it.style.setProperty('--after', `${i * 0.13}s`);
+    it.textContent = letter;
+    return it;
+  });
+  signed.querySelectorAll('.stroke').forEach((it, i) => { if (i >= kept) it.remove(); });
+  if (!old.length) signed.textContent = '';
+  signed.querySelector('.sr')?.remove();
+  signed.prepend(spoken);
+  signed.append(...fresh);
+  written = text;
+}
+new IntersectionObserver(([it], watch) => {
+  if (!it.isIntersecting) return;
+  watch.disconnect();
+  if (!name.value.trim()) write('Rowan Vale');
+}, { threshold: 0.6 }).observe(signed);
+
 name.addEventListener('input', () => {
   const typed = name.value.trim();
-  document.getElementById('signed').textContent = typed || 'Rowan Vale';
+  write(typed || 'Rowan Vale');
   document.getElementById('found').textContent = typed
     ? 'You have not written anything yet. It was already there, and the ink is seventeen years old.'
     : 'It is already there. The ink is seventeen years old.';

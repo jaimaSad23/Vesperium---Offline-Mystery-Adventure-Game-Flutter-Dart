@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="store/graphics/feature_graphic_1024x500.png" alt="Vesperium: a candlelit library at night, with a door of violet light standing ajar" width="100%">
+<img src="vesperium/store/graphics/feature_graphic_1024x500.png" alt="Vesperium: a candlelit library at night, with a door of violet light standing ajar" width="100%">
 
 # Vesperium
 
@@ -40,10 +40,10 @@ No advertisements, purchases, accounts, analytics or tracking. The published app
 
 | | |
 |:---:|:---:|
-| ![The main menu](docs/screenshots/01_menu.png)<br>**Main menu** | ![The Vestibule](docs/screenshots/02_vestibule.png)<br>**The Vestibule** |
-| ![The Great Reading Room](docs/screenshots/03_reading_room.png)<br>**The Great Reading Room** | ![A conversation with Mr. Lisle](docs/screenshots/04_conversation.png)<br>**A conversation** |
-| ![The detective journal](docs/screenshots/05_journal.png)<br>**The detective journal** | ![The Stopped Clock puzzle](docs/screenshots/06_puzzle.png)<br>**A puzzle: The Stopped Clock** |
-| ![The Bindery](docs/screenshots/07_bindery.png)<br>**The Bindery** | ![The Keeper's Study](docs/screenshots/08_study.png)<br>**The Keeper's Study** |
+| ![The main menu](vesperium/docs/screenshots/01_menu.png)<br>**Main menu** | ![The Vestibule](vesperium/docs/screenshots/02_vestibule.png)<br>**The Vestibule** |
+| ![The Great Reading Room](vesperium/docs/screenshots/03_reading_room.png)<br>**The Great Reading Room** | ![A conversation with Mr. Lisle](vesperium/docs/screenshots/04_conversation.png)<br>**A conversation** |
+| ![The detective journal](vesperium/docs/screenshots/05_journal.png)<br>**The detective journal** | ![The Stopped Clock puzzle](vesperium/docs/screenshots/06_puzzle.png)<br>**A puzzle: The Stopped Clock** |
+| ![The Bindery](vesperium/docs/screenshots/07_bindery.png)<br>**The Bindery** | ![The Keeper's Study](vesperium/docs/screenshots/08_study.png)<br>**The Keeper's Study** |
 
 <!-- Remove the next line once these files are replaced with screenshots from a phone. -->
 <sub>Previews rendered from the game's own drawing code. Some buttons are left out, and details may differ on a phone.</sub>
@@ -66,10 +66,10 @@ flowchart LR
 - **Puzzles proved by search.** Tests check that the answers are unique and that no puzzle has a dead end, including 5,040 seatings and 128 lamp patterns.
 - **Saves that survive.** Each save is written beside the old one, read back, and only then put in its place, with a checksum and a backup. Tests stop the write at every step.
 - **No image files for the rooms.** Rooms, characters and items are drawn with `CustomPainter`, painted once into cached pictures, with only light, dust and rain redrawn.
-- **Sound made from arithmetic.** All music and effects are synthesised by [`tool/make_sounds.py`](tool/make_sounds.py) and played by one small Kotlin class.
+- **Sound made from arithmetic.** All music and effects are synthesised by [`tool/make_sounds.py`](vesperium/tool/make_sounds.py) and played by one small Kotlin class.
 - **Layers enforced by a test.** A forbidden import fails the test run.
 
-The reasons, and the alternatives that were rejected, are in the [decision log](docs/ARCHITECTURE.md#12-decision-log).
+The reasons, and the alternatives that were rejected, are in the [decision log](vesperium/docs/ARCHITECTURE.md#12-decision-log).
 
 ### Accessibility
 
@@ -92,15 +92,20 @@ store/             Google Play texts, graphics and declarations
 docs/              design, architecture, test plan, release checklist
 ```
 
+## Website
+
+[Visit the website and download the game](https://jaimasad23.github.io/Vesperium---Offline-Mystery-Adventure-Game-Flutter-Dart/)
+
 ## Download
 
-The newest signed app is `vesperium.apk` under Releases, and the website in [`site/`](site/index.html) links to it. It needs Android 7.0 or later.
+The newest signed app is `vesperium.apk` under Releases, and the website in [`site/`](vesperium/site/index.html) links to it. It needs Android 7.0 or later.
 
 ## Run it
 
 You need Flutter 3.50 or later, the Android SDK, JDK 17 or later, and a phone or emulator with Android 7.0 or later.
 
 ```bash
+cd vesperium
 flutter pub get
 flutter run
 ```
@@ -113,23 +118,23 @@ flutter test
 flutter test integration_test   # needs a phone; removes the app and its save afterwards
 ```
 
-The tests cover every puzzle, every scene and ending, damaged and interrupted saves, small phones and tablets with large text, 200 games played in random order, and the complete chapter through the real screens. Results are recorded in the [test plan](docs/TEST_PLAN.md).
+The tests cover every puzzle, every scene and ending, damaged and interrupted saves, small phones and tablets with large text, 200 games played in random order, and the complete chapter through the real screens. Results are recorded in the [test plan](vesperium/docs/TEST_PLAN.md).
 
 ## Documents
 
 | Document | Contents |
 |---|---|
-| [Architecture](docs/ARCHITECTURE.md) | Structure, saving, dependencies, decision log |
-| [Game design](docs/GAME_DESIGN.md) | Story, puzzles and endings. **Contains every solution** |
-| [Test plan](docs/TEST_PLAN.md) | What is tested, how, and the results |
-| [Release checklist](docs/RELEASE_CHECKLIST.md) | From this repository to Google Play |
-| [Changelog](CHANGELOG.md) | Changes by version |
-| [Privacy policy](docs/PRIVACY_POLICY.md) | In short: nothing is collected |
+| [Architecture](vesperium/docs/ARCHITECTURE.md) | Structure, saving, dependencies, decision log |
+| [Game design](vesperium/docs/GAME_DESIGN.md) | Story, puzzles and endings. **Contains every solution** |
+| [Test plan](vesperium/docs/TEST_PLAN.md) | What is tested, how, and the results |
+| [Release checklist](vesperium/docs/RELEASE_CHECKLIST.md) | From this repository to Google Play |
+| [Changelog](vesperium/CHANGELOG.md) | Changes by version |
+| [Privacy policy](vesperium/docs/PRIVACY_POLICY.md) | In short: nothing is collected |
 
 ## Licence and credits
 
 No licence has been chosen yet, so all rights are reserved: please ask before you reuse code, story, art or sound.
 
-The typefaces are Cormorant Garamond and Literata, under the SIL Open Font License. Every asset and its source is listed in [asset licences](docs/ASSET_LICENCES.md).
+The typefaces are Cormorant Garamond and Literata, under the SIL Open Font License. Every asset and its source is listed in [asset licences](vesperium/docs/ASSET_LICENCES.md).
 
 This project was developed with the help of an AI assistant (Claude), which wrote code, art, sound and documentation under the direction of the project owner, who ran and tested it.

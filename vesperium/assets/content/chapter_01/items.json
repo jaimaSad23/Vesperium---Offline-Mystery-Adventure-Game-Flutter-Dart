@@ -1,0 +1,92 @@
+{
+  "startItems": [
+    "invitation"
+  ],
+  "startClues": [
+    "C01"
+  ],
+  "items": [
+    {
+      "id": "invitation",
+      "looks": [
+        {
+          "when": {
+            "clue": "C07"
+          },
+          "text": "warm"
+        },
+        {
+          "text": "text"
+        }
+      ]
+    },
+    {
+      "id": "matches"
+    },
+    {
+      "id": "blotting_sheet"
+    }
+  ],
+  "uses": [
+    {
+      "item": "matches",
+      "on": "vestibule.desk_lamp",
+      "interactions": [
+        {
+          "when": {
+            "flag": "lamp_lit"
+          },
+          "text": "already_lit"
+        },
+        {
+          "text": "light_lamp",
+          "effects": [
+            {
+              "setFlag": "lamp_lit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "item": "invitation",
+      "on": "vestibule.desk_lamp",
+      "interactions": [
+        {
+          "when": {
+            "not": {
+              "flag": "lamp_lit"
+            }
+          },
+          "text": "cold_lamp"
+        },
+        {
+          "when": {
+            "clue": "C07"
+          },
+          "text": "warm_again"
+        },
+        {
+          "text": "warm_letter",
+          "effects": [
+            {
+              "addClue": "C07"
+            },
+            {
+              "solvePuzzle": "P01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "item": "invitation",
+      "on": "matches",
+      "interactions": [
+        {
+          "text": "bare_flame"
+        }
+      ]
+    }
+  ]
+}

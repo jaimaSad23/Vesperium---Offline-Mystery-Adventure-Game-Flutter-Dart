@@ -2,10 +2,20 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vesperium/data/save/save_codec.dart';
+import 'package:vesperium/domain/content/room_id.dart';
+import 'package:vesperium/presentation/art/item_art.dart';
+import 'package:vesperium/presentation/art/journal_art.dart';
 import 'package:vesperium/presentation/art/library_atmosphere_art.dart';
 import 'package:vesperium/presentation/art/library_room_art.dart';
 import 'package:vesperium/presentation/art/ornament_art.dart';
 import 'package:vesperium/presentation/art/paint_tools.dart';
+import 'package:vesperium/presentation/art/puzzle_art.dart';
+import 'package:vesperium/presentation/art/room_life_art.dart';
+import 'package:vesperium/presentation/art/room_mystery_art.dart';
+import 'package:vesperium/presentation/room/room_art.dart';
+
+import '../helpers/app_harness.dart';
 
 Future<ByteData> _pixels(
   void Function(Canvas canvas) paint, {
@@ -39,6 +49,30 @@ void main() {
     expect(alphaAt(885, 200), 255);
   });
 
+  test('every room can be painted, still and moving', () {
+    for (final id in RoomId.values) {
+      final art = RoomArt.of(id);
+      final canvas = Canvas(PictureRecorder());
+      art.paintStill(canvas);
+      for (var i = 0; i <= 40; i++) {
+        paintRoomLife(canvas, i / 40, art.lights, art.dustRise);
+        art.paintExtra?.call(canvas, i / 40);
+        paintMist(canvas, i / 40, art.mist);
+        paintForeground(canvas, i / 40);
+      }
+    }
+  });
+
+  test('what the player has changed can be painted', () async {
+    final state = SaveCodec.decode(openDoorsSave, await diskContent().load());
+    final canvas = Canvas(PictureRecorder());
+    for (final id in RoomId.values) {
+      for (var i = 0; i <= 10; i++) {
+        RoomArt.of(id).paintChanges?.call(canvas, i / 10, state);
+      }
+    }
+  });
+
   test('the scene can be painted at every moment of its loop', () {
     final canvas = Canvas(PictureRecorder());
     paintView(canvas);
@@ -48,13 +82,45 @@ void main() {
     }
   });
 
+  test('every item has its own drawing', () async {
+    final content = await diskContent().load();
+    final drawings = <String>{};
+    for (final id in content.items.keys) {
+      final data = await _pixels(
+        (canvas) => paintItem(canvas, const Size(40, 40), id),
+        width: 40,
+        height: 40,
+      );
+      drawings.add(data.buffer.asUint8List().join(','));
+    }
+    final unknown = await _pixels(
+      (canvas) => paintItem(canvas, const Size(40, 40), 'unknown'),
+      width: 40,
+      height: 40,
+    );
+    expect(drawings, hasLength(content.items.length));
+    expect(
+      drawings,
+      isNot(contains(unknown.buffer.asUint8List().join(','))),
+    );
+  });
+
   test('the ornaments can be painted at small and large sizes', () {
     final canvas = Canvas(PictureRecorder());
     for (final size in const [Size(60, 60), Size(1200, 900)]) {
       paintPanel(canvas, size);
       paintPaper(canvas, size);
       paintSeal(canvas, size);
+      paintJournal(canvas, size);
+      paintRibbon(canvas, size, 0xFF7A2F45);
+      paintPictureEdge(canvas, size);
+      paintMedallion(canvas, size);
       for (final progress in const [0.0, 0.5, 1.0]) {
+        paintThread(canvas, size, progress);
+        paintTouch(canvas, Offset.zero, progress);
+        paintSolved(canvas, size, progress);
+        paintPuzzleLamp(canvas, size, progress);
+        paintPuzzleClock(canvas, size, 9 + progress, 60 * progress);
         paintEmblem(canvas, size, progress, 0);
       }
     }

@@ -99,6 +99,13 @@ abstract interface class SolvablePuzzle<S, M> implements PuzzleRules<S, M> {
 }
 ```
 
+**As built in Phase 6.** The generic types above became one simpler interface, `PuzzleRules`. Every board is a short list of whole numbers and every move is `PuzzleMove(target, value)`. Saving, comparing, resetting, hints and solving are therefore written once. `play(board, move)` returns the next board and, sometimes, the key of a reply.
+
+- `Puzzle` joins the rules to the text, hints and effects from `puzzles.json`. `PuzzleProgress` holds the board, hints read and whether it is solved.
+- Actions: `PlayMove`, `ResetPuzzle`, `AskHint`. Effects: `openPuzzle`, `solvePuzzle` (for puzzles played with items). Condition: `puzzle`, true once solved. Doors take an `opens` condition and a `closed` text.
+- `PuzzleMap`, a test helper, tries every move on every reachable board. It proves that each puzzle has one answer and no dead ends.
+- **To add a puzzle:** write its rules class, add a `kind` in `ContentLoader`, an entry in `puzzles.json` with its text, and a board widget in `PuzzlePanel`.
+
 | Rules class | Puzzle | Solver used in tests |
 |---|---|---|
 | `CombinationRules` | P01 | none (direct test) |
@@ -140,6 +147,9 @@ abstract interface class SolvablePuzzle<S, M> implements PuzzleRules<S, M> {
 }
 ```
 
+- **As built in Phase 4**, objects have `interactions` and items have `looks`; the last one must always apply. Item uses are in `items.json`. Conditions so far: `item`, `clue`, `flag`, `not`, `all`, `any`. Effects so far: `addItem`, `addClue`, `setFlag`. A *flag* is a lasting change to the world, such as a lit lamp.
+- **Added in Phase 5:** `journal.json` holds clues, connections, theories and people. The condition `link` is true once a connection has been made. A theory shows its last stage whose condition is met. `JournalContent` is checked at launch: pictures, clue IDs and connections must all exist, and every connection must join two different clues.
+- Text keys follow from IDs: `vestibule.title`, `vestibule.coat.label`, `vestibule.coat.text`. A missing key fails the content test.
 - The first interaction whose `when` is true applies.
 - All player-visible text sits in `strings_en.json` by key, so translation later needs no code change.
 - The player's name is inserted at display time through `{player}`.
@@ -156,7 +166,8 @@ abstract interface class SolvablePuzzle<S, M> implements PuzzleRules<S, M> {
 - Phones from 16:9 to 20:9 fill the height and show more or less of the sides. Wider phones get extended dark edges.
 - Tablets and foldables fit the central area and place a decorative frame above and below.
 - One `SceneTransform` class converts between canvas and screen, and is unit-tested at several sizes.
-- Hit areas are enlarged at runtime to at least 48 dp. If two overlap, the nearest centre wins.
+- Hit areas are enlarged at runtime to at least 48 dp. If two overlap, the nearest centre wins. Hit areas may not overlap in the content itself.
+- Objects glint when a room opens and whenever empty space is touched, so nobody has to hunt for them. A setting keeps the marks on.
 
 ### Scene layers
 
@@ -192,6 +203,8 @@ Colours, text styles, spacing and durations live in one `ThemeExtension`. Widget
 ```
 
 The checksum is CRC-32 over the encoded state. It detects damage, not tampering, which is all an offline single-player game needs. It takes about fifteen lines of Dart, so no package is added.
+
+**As built:** version 2 added `links` (connections made) and `readClues`; version 3 adds `puzzles`, each with its board and hints read. Whether a puzzle is solved is worked out from its board on loading. Older saves are upgraded when read. Checksum and backup files follow in Phase 8.
 
 ### Files
 
@@ -379,6 +392,18 @@ Details go in TEST_PLAN.md at Phase 1 and grow with each phase.
 | 10 | Layer rules enforced by a test | Rules that are not checked get broken | Relying on review |
 | 11 | Painted backgrounds are rendered to images once, during loading. The view and the room are separate images, with moving things between them | Only small moving parts are redrawn each frame, and the scene has depth | Repainting hundreds of shapes every frame |
 | 11a | Scene art lives in `presentation/art/` as plain drawing functions | It can be tested and previewed without widgets | Drawing code inside widgets |
+| 15 | `ArtCache` holds finished pictures: the title scene and the three most recent rooms | Smooth rooms with bounded memory | Keeping all six rooms in memory |
+| 16 | `RoomMap` checks itself when created | A broken or unreachable room can never load | Checks scattered through the code |
+| 17 | Touches are resolved in one place, and each object is also a labelled button for screen readers | One rule for overlaps, full accessibility | A separate gesture detector per object |
+| 18 | Items are never used up | Keeps progress additive, so nothing can be wasted | Consumable items |
+| 19 | Until Phase 8 the save is one text value in SharedPreferences, behind `SaveRepository` | Progress survives now, with no extra plugin | Adding file storage early |
+| 20 | The journal is worked out from the state each time; only connections and read marks are stored | It can never disagree with the game | A separately stored journal |
+| 21 | A wrong pair of clues has no penalty and gives no hint | Invites trying, keeps the game kind | Limited attempts |
+| 22 | Clue pictures are cut from the room paintings and tinted like engravings | One source of art, always matching, no extra files | 34 separate drawings |
+| 23 | Mysteries, mist, camera drift and title cards are absent with reduced motion | Nothing needed for play depends on movement | A separate setting |
+| 24 | Puzzle boards are lists of whole numbers | One save format, one solver, one reset for every puzzle | A separate state class and codec for each puzzle |
+| 25 | Hints live in the journal and open from the puzzle | One place to read them, and they stay available | A second hint window |
+| 26 | The clock does not say whether a wrong time is too early or too late | Otherwise it could be solved by halving instead of by thinking | Closer and further replies |
 | 12 | Phone and game text sizes multiply, up to double size | Respects both choices and keeps layouts usable | Ignoring one of them |
 | 13 | Settings failures never stop the game | Defaults are always usable | An error screen for a preference |
 | 14 | Kotlin incremental compilation is off | It can fail on Windows when the project and Pub cache are on different drives | Asking every contributor to move folders |

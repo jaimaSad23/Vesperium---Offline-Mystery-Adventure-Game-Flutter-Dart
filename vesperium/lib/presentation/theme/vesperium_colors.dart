@@ -14,6 +14,9 @@ abstract final class VesperiumColors {
   /// The light behind the forbidden door. Decoration only, never text.
   static const Color violetLight = Color(0xFF8E63E8);
 
+  /// Words on paper that the house has written.
+  static const Color violetInk = Color(0xFF4A2F78);
+
   /// The brightest point of polished gold.
   static const Color gleam = Color(0xFFFFF3D0);
 
@@ -31,6 +34,8 @@ abstract final class VesperiumColors {
     (candlelight, midnight),
     (candlelight, inkBlue),
     (darkWood, parchment),
+    (violetInk, parchment),
+    (candlelight, darkWood),
     (midnight, antiqueGold),
   ];
 }

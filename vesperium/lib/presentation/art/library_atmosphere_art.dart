@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:vesperium/presentation/art/library_room_art.dart';
 import 'package:vesperium/presentation/art/paint_tools.dart';
+import 'package:vesperium/presentation/art/room_props.dart';
 
 /// The moving parts of the title scene. [t] runs from 0 to 1 and loops; every
 /// movement repeats a whole number of times, so the loop has no visible join.
@@ -48,33 +49,7 @@ void paintBeyondGlass(Canvas canvas, double t) {
   // For a few seconds in each loop, someone is standing outside.
   final presence = swell(t, 0.52, 0.72);
   if (presence > 0) {
-    final figure = Path()
-      // A long coat with the collar up, and a brimmed hat.
-      ..moveTo(418, 700)
-      ..quadraticBezierTo(420, 556, 446, 542)
-      ..lineTo(457, 530)
-      ..lineTo(464, 524)
-      ..quadraticBezierTo(459, 513, 461, 502)
-      ..quadraticBezierTo(446, 501, 437, 494)
-      ..quadraticBezierTo(448, 492, 461, 487)
-      ..quadraticBezierTo(462, 462, 482, 464)
-      ..quadraticBezierTo(502, 462, 503, 487)
-      ..quadraticBezierTo(516, 492, 527, 494)
-      ..quadraticBezierTo(518, 501, 503, 502)
-      ..quadraticBezierTo(505, 513, 500, 524)
-      ..lineTo(507, 530)
-      ..lineTo(518, 542)
-      ..quadraticBezierTo(544, 556, 546, 700)
-      ..close();
-    canvas.drawPath(
-      figure,
-      Paint()..color = const Color(0xFF05070F).withValues(alpha: presence * 0.9),
-    );
-    canvas.drawPath(
-      figure,
-      line(0xFFB9C4FF, 1.5)
-        ..color = const Color(0xFFB9C4FF).withValues(alpha: presence * 0.35),
-    );
+    visitor(canvas, 482, 700, 1, presence * 0.9);
   }
 }
 

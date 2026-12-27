@@ -1,0 +1,412 @@
+{
+  "clues": [
+    {
+      "id": "C01",
+      "room": "vestibule",
+      "item": "invitation"
+    },
+    {
+      "id": "C02",
+      "room": "vestibule",
+      "object": "register"
+    },
+    {
+      "id": "C03",
+      "room": "vestibule",
+      "object": "lamp_card"
+    },
+    {
+      "id": "C04",
+      "room": "vestibule",
+      "object": "coat"
+    },
+    {
+      "id": "C05",
+      "room": "vestibule",
+      "object": "last_portrait"
+    },
+    {
+      "id": "C06",
+      "room": "vestibule",
+      "object": "early_portrait"
+    },
+    {
+      "id": "C07",
+      "room": "vestibule",
+      "object": "desk_lamp"
+    },
+    {
+      "id": "C08",
+      "room": "reading_room",
+      "object": "rules"
+    },
+    {
+      "id": "C09",
+      "room": "reading_room",
+      "object": "painting"
+    },
+    {
+      "id": "C10",
+      "room": "reading_room"
+    },
+    {
+      "id": "C11",
+      "room": "reading_room",
+      "object": "lectern"
+    },
+    {
+      "id": "C12",
+      "room": "reading_room",
+      "object": "case"
+    },
+    {
+      "id": "C13",
+      "room": "reading_room",
+      "object": "lectern"
+    },
+    {
+      "id": "C14",
+      "room": "catalogue_room",
+      "object": "filing_plate"
+    },
+    {
+      "id": "C15",
+      "room": "catalogue_room",
+      "object": "tally"
+    },
+    {
+      "id": "C16",
+      "room": "catalogue_room",
+      "object": "cabinet"
+    },
+    {
+      "id": "C17",
+      "room": "catalogue_room",
+      "object": "tube_log"
+    },
+    {
+      "id": "C18",
+      "room": "bindery"
+    },
+    {
+      "id": "C19",
+      "room": "bindery",
+      "object": "ink_chart"
+    },
+    {
+      "id": "C20",
+      "room": "bindery",
+      "object": "tool_rack"
+    },
+    {
+      "id": "C21",
+      "room": "bindery",
+      "object": "folded_sheet"
+    },
+    {
+      "id": "C22",
+      "room": "bindery",
+      "object": "bottles"
+    },
+    {
+      "id": "C23",
+      "room": "bindery",
+      "object": "sorting_table"
+    },
+    {
+      "id": "C24",
+      "room": "bindery",
+      "object": "sewing_frame"
+    },
+    {
+      "id": "C25",
+      "room": "reading_room"
+    },
+    {
+      "id": "C26",
+      "room": "reading_room"
+    },
+    {
+      "id": "C27",
+      "room": "study",
+      "object": "door_plate"
+    },
+    {
+      "id": "C28",
+      "room": "study",
+      "object": "cups"
+    },
+    {
+      "id": "C29",
+      "room": "study",
+      "object": "drafts"
+    },
+    {
+      "id": "C30",
+      "room": "study",
+      "object": "stair_sketch"
+    },
+    {
+      "id": "C31",
+      "room": "study",
+      "object": "ferry"
+    },
+    {
+      "id": "C32",
+      "room": "study",
+      "object": "evidence_board"
+    },
+    {
+      "id": "C33",
+      "room": "seventh_floor",
+      "object": "keepers_book"
+    },
+    {
+      "id": "C34",
+      "room": "seventh_floor",
+      "object": "your_book"
+    }
+  ],
+  "connections": [
+    {
+      "id": "same_man",
+      "first": "C04",
+      "second": "C05"
+    },
+    {
+      "id": "never_left",
+      "first": "C03",
+      "second": "C04"
+    },
+    {
+      "id": "one_hand",
+      "first": "C01",
+      "second": "C03"
+    },
+    {
+      "id": "two_halves",
+      "first": "C05",
+      "second": "C27"
+    },
+    {
+      "id": "seventh_book",
+      "first": "C15",
+      "second": "C34"
+    },
+    {
+      "id": "his_book",
+      "first": "C27",
+      "second": "C33"
+    }
+  ],
+  "theories": [
+    {
+      "id": "writer",
+      "stages": [
+        {
+          "when": {
+            "clue": "C01"
+          },
+          "certainty": "open",
+          "text": "a"
+        },
+        {
+          "when": {
+            "clue": "C07"
+          },
+          "certainty": "doubtful",
+          "text": "b"
+        },
+        {
+          "when": {
+            "link": "one_hand"
+          },
+          "certainty": "answered",
+          "text": "c"
+        }
+      ]
+    },
+    {
+      "id": "keeper",
+      "stages": [
+        {
+          "when": {
+            "clue": "C05"
+          },
+          "certainty": "open",
+          "text": "a"
+        },
+        {
+          "when": {
+            "link": "same_man"
+          },
+          "certainty": "doubtful",
+          "text": "b"
+        },
+        {
+          "when": {
+            "link": "two_halves"
+          },
+          "certainty": "doubtful",
+          "text": "c"
+        }
+      ]
+    },
+    {
+      "id": "where",
+      "stages": [
+        {
+          "when": {
+            "clue": "C03"
+          },
+          "certainty": "open",
+          "text": "a"
+        },
+        {
+          "when": {
+            "link": "never_left"
+          },
+          "certainty": "doubtful",
+          "text": "b"
+        },
+        {
+          "when": {
+            "link": "his_book"
+          },
+          "certainty": "answered",
+          "text": "c"
+        }
+      ]
+    },
+    {
+      "id": "name",
+      "stages": [
+        {
+          "when": {
+            "clue": "C02"
+          },
+          "certainty": "open",
+          "text": "a"
+        },
+        {
+          "when": {
+            "link": "seventh_book"
+          },
+          "certainty": "doubtful",
+          "text": "b"
+        }
+      ]
+    },
+    {
+      "id": "floor",
+      "stages": [
+        {
+          "when": {
+            "clue": "C08"
+          },
+          "certainty": "open",
+          "text": "a"
+        },
+        {
+          "when": {
+            "clue": "C15"
+          },
+          "certainty": "doubtful",
+          "text": "b"
+        },
+        {
+          "when": {
+            "clue": "C33"
+          },
+          "certainty": "answered",
+          "text": "c"
+        }
+      ]
+    },
+    {
+      "id": "page",
+      "stages": [
+        {
+          "when": {
+            "clue": "C11"
+          },
+          "certainty": "open",
+          "text": "a"
+        },
+        {
+          "when": {
+            "clue": "C13"
+          },
+          "certainty": "answered",
+          "text": "b"
+        }
+      ]
+    }
+  ],
+  "people": [
+    {
+      "id": "keeper",
+      "notes": [
+        {
+          "when": {
+            "clue": "C01"
+          },
+          "text": "a"
+        },
+        {
+          "when": {
+            "clue": "C05"
+          },
+          "text": "b"
+        },
+        {
+          "when": {
+            "clue": "C04"
+          },
+          "text": "c"
+        },
+        {
+          "when": {
+            "clue": "C08"
+          },
+          "text": "g"
+        },
+        {
+          "when": {
+            "clue": "C28"
+          },
+          "text": "d"
+        },
+        {
+          "when": {
+            "clue": "C29"
+          },
+          "text": "e"
+        },
+        {
+          "when": {
+            "link": "two_halves"
+          },
+          "text": "f"
+        }
+      ]
+    },
+    {
+      "id": "lisle",
+      "notes": [
+        {
+          "when": {
+            "clue": "C06"
+          },
+          "text": "a"
+        },
+        {
+          "when": {
+            "clue": "C06"
+          },
+          "text": "b"
+        }
+      ]
+    }
+  ]
+}

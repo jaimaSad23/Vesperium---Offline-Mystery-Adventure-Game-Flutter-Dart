@@ -109,3 +109,34 @@ class GiltButton extends StatelessWidget {
     );
   }
 }
+
+/// A button that lies on paper: dark wood with gold lettering.
+class PaperButton extends StatelessWidget {
+  const PaperButton({required this.label, required this.onPressed, super.key});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        animationDuration: VesperiumMotion.press,
+        minimumSize: const Size(160, VesperiumSpace.touchTarget),
+        padding: const EdgeInsets.symmetric(
+          horizontal: VesperiumSpace.l,
+          vertical: VesperiumSpace.s,
+        ),
+        textStyle: context.tokens.heading,
+        foregroundColor: VesperiumColors.candlelight,
+        backgroundColor: VesperiumColors.darkWood,
+        side: const BorderSide(color: VesperiumColors.antiqueGold),
+        shape: const BeveledRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(8)),
+        ),
+      ),
+      child: Text(label, textAlign: TextAlign.center),
+    );
+  }
+}

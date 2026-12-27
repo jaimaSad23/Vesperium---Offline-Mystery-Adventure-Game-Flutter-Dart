@@ -5,16 +5,28 @@ import 'package:vesperium/presentation/common/settings_scope.dart';
 import 'package:vesperium/presentation/credits/credits_screen.dart';
 import 'package:vesperium/presentation/gallery/design_gallery_screen.dart';
 import 'package:vesperium/presentation/invitation/invitation_screen.dart';
+import 'package:vesperium/presentation/menu/begin_again_screen.dart';
 import 'package:vesperium/presentation/menu/main_menu_screen.dart';
+import 'package:vesperium/presentation/room/room_screen.dart';
 import 'package:vesperium/presentation/settings/settings_screen.dart';
 import 'package:vesperium/presentation/theme/vesperium_tokens.dart';
 
 /// Every screen that can be opened.
-enum AppScreen { menu, invitation, settings, credits, gallery }
+enum AppScreen {
+  menu,
+  invitation,
+  beginAgain,
+  room,
+  settings,
+  credits,
+  gallery,
+}
 
 Widget _build(AppScreen screen) => switch (screen) {
   AppScreen.menu => const MainMenuScreen(),
   AppScreen.invitation => const InvitationScreen(),
+  AppScreen.beginAgain => const BeginAgainScreen(),
+  AppScreen.room => const RoomScreen(),
   AppScreen.settings => const SettingsScreen(),
   AppScreen.credits => const CreditsScreen(),
   AppScreen.gallery => const DesignGalleryScreen(),

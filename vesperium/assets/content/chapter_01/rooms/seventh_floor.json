@@ -1,0 +1,71 @@
+{
+  "id": "seventh_floor",
+  "objects": [
+    {
+      "id": "study",
+      "hitArea": {
+        "x": 206,
+        "y": 330,
+        "w": 170,
+        "h": 400
+      },
+      "exit": "study"
+    },
+    {
+      "id": "keepers_book",
+      "hitArea": {
+        "x": 450,
+        "y": 470,
+        "w": 200,
+        "h": 230
+      },
+      "interactions": [
+        {
+          "text": "text",
+          "effects": [
+            {
+              "addClue": "C33"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leaning_shelf",
+      "hitArea": {
+        "x": 560,
+        "y": 170,
+        "w": 880,
+        "h": 220
+      }
+    },
+    {
+      "id": "register",
+      "hitArea": {
+        "x": 880,
+        "y": 470,
+        "w": 240,
+        "h": 240
+      }
+    },
+    {
+      "id": "your_book",
+      "hitArea": {
+        "x": 1350,
+        "y": 470,
+        "w": 200,
+        "h": 230
+      },
+      "interactions": [
+        {
+          "text": "text",
+          "effects": [
+            {
+              "addClue": "C34"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -13,12 +13,17 @@ Updated at the end of every task.
 | | |
 |---|---|
 | **Completed** | Phase 0 documents. Phase 1A foundation: on 28 Dec 2026 you reported a clean analysis, 16 of 16 tests, a debug APK and launch on an LE2111 phone |
-| **Awaiting verification** | Phase 2, visual foundation. The first version passed a clean analysis and 44 of 44 tests on 28 Dec 2026. The enriched version (living title scene, loading emblem, gilded title, sealed letter) has not been run yet |
+| **Verified** | Phase 2, visual foundation, on 28 Dec 2026: clean analysis, 48 of 48 tests, debug build and launch on an LE2111 phone, look approved by you |
+| **To watch** | 233 frames were skipped once at startup in a debug build. Not yet measured in profile mode |
+| **Passed tests** | Phase 3, exploration engine: 86 of 86 tests and a run on an LE2111 phone, 28 Dec 2026. The walk through all six rooms by hand was not reported |
+| **Passed tests** | Phases 4 and 5, inventory and detective journal: clean analysis and 140 of 140 tests, 28 Dec 2026. Use on the phone not reported |
+| **Awaiting verification** | Milestone 06, puzzle engine: reusable rules, solver, hints, doors, and P02, P03 and P04 with their screens. 189 tests expected |
 | **Project structure** | `lib/` in four layers, `assets/fonts/`, `test/`, `android/`, `docs/` |
 | **Outstanding** | 1A: manual phone checks and first commit. 1B, postponed at your request: CI, trial release bundle with all plugins, changelog, test plan. Decisions in section 6 |
 | **Known bugs** | None reported |
 | **Architectural decisions** | See ARCHITECTURE.md, section 12 |
-| **Next milestone** | Finish 1B, then Phase 3: rooms and exploration |
+| **Temporary** | The Study door is open until P09 exists. Rooms after the Catalogue Room can be visited, but their puzzles are not built |
+| **Next milestone** | P05 to P08 on the same engine, once 06 is verified. 1B must happen before the file and audio plugins |
 
 ## 2. Risks
 

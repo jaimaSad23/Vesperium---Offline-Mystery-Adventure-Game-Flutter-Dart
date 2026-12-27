@@ -1,0 +1,188 @@
+{
+  "id": "reading_room",
+  "objects": [
+    {
+      "id": "vestibule",
+      "hitArea": {
+        "x": 206,
+        "y": 392,
+        "w": 130,
+        "h": 270
+      },
+      "exit": "vestibule"
+    },
+    {
+      "id": "lectern",
+      "hitArea": {
+        "x": 400,
+        "y": 520,
+        "w": 170,
+        "h": 250
+      },
+      "interactions": [
+        {
+          "when": {
+            "puzzle": "P04"
+          },
+          "text": "still"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "puzzle": "P03"
+              },
+              {
+                "clue": "C11"
+              }
+            ]
+          },
+          "openPuzzle": "P04"
+        },
+        {
+          "when": {
+            "puzzle": "P03"
+          },
+          "text": "changed",
+          "effects": [
+            {
+              "addClue": "C11"
+            }
+          ]
+        },
+        {
+          "when": {
+            "clue": "C11"
+          },
+          "text": "text"
+        },
+        {
+          "text": "first",
+          "effects": [
+            {
+              "addClue": "C11"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "painting",
+      "hitArea": {
+        "x": 606,
+        "y": 372,
+        "w": 190,
+        "h": 140
+      },
+      "interactions": [
+        {
+          "text": "text",
+          "effects": [
+            {
+              "addClue": "C09"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catalogue_room",
+      "hitArea": {
+        "x": 922,
+        "y": 366,
+        "w": 156,
+        "h": 236
+      },
+      "exit": "catalogue_room",
+      "opens": {
+        "puzzle": "P03"
+      }
+    },
+    {
+      "id": "rules",
+      "hitArea": {
+        "x": 1210,
+        "y": 372,
+        "w": 130,
+        "h": 150
+      },
+      "interactions": [
+        {
+          "text": "text",
+          "effects": [
+            {
+              "addClue": "C08"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "desks",
+      "hitArea": {
+        "x": 620,
+        "y": 640,
+        "w": 780,
+        "h": 130
+      },
+      "interactions": [
+        {
+          "when": {
+            "puzzle": "P03"
+          },
+          "text": "lit"
+        },
+        {
+          "when": {
+            "clue": "C09"
+          },
+          "openPuzzle": "P03"
+        },
+        {
+          "text": "text"
+        }
+      ]
+    },
+    {
+      "id": "case",
+      "hitArea": {
+        "x": 1470,
+        "y": 376,
+        "w": 190,
+        "h": 250
+      },
+      "interactions": [
+        {
+          "when": {
+            "clue": "C12"
+          },
+          "text": "read"
+        },
+        {
+          "when": {
+            "puzzle": "P03"
+          },
+          "text": "open",
+          "effects": [
+            {
+              "addClue": "C12"
+            }
+          ]
+        },
+        {
+          "text": "text"
+        }
+      ]
+    },
+    {
+      "id": "study",
+      "hitArea": {
+        "x": 1500,
+        "y": 120,
+        "w": 130,
+        "h": 196
+      },
+      "exit": "study"
+    }
+  ]
+}

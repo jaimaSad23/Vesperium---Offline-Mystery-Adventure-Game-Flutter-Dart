@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vesperium/presentation/common/game_scope.dart';
 import 'package:vesperium/presentation/common/gilded_title.dart';
 import 'package:vesperium/presentation/common/library_backdrop.dart';
 import 'package:vesperium/presentation/common/ornaments.dart';
@@ -39,6 +40,7 @@ class _TitleAndMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final hasGame = GameScope.of(context).hasEntered;
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(
         horizontal: VesperiumSpace.m,
@@ -65,10 +67,20 @@ class _TitleAndMenu extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: VesperiumSpace.xs),
             child: OrnamentDivider(),
           ),
-          MenuButton(
-            label: 'The Invitation',
-            onPressed: () => openScreen(context, AppScreen.invitation),
-          ),
+          if (hasGame) ...[
+            MenuButton(
+              label: 'Continue',
+              onPressed: () => openScreen(context, AppScreen.room),
+            ),
+            MenuButton(
+              label: 'Begin again',
+              onPressed: () => openScreen(context, AppScreen.beginAgain),
+            ),
+          ] else
+            MenuButton(
+              label: 'The Invitation',
+              onPressed: () => openScreen(context, AppScreen.invitation),
+            ),
           MenuButton(
             label: 'Settings',
             onPressed: () => openScreen(context, AppScreen.settings),

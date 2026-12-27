@@ -1,33 +1,46 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vesperium/application/game_controller.dart';
 import 'package:vesperium/application/settings_controller.dart';
+import 'package:vesperium/presentation/common/art_cache.dart';
+import 'package:vesperium/presentation/common/game_scope.dart';
+import 'package:vesperium/presentation/common/library_scene.dart';
 import 'package:vesperium/presentation/common/settings_scope.dart';
 import 'package:vesperium/presentation/loading/loading_screen.dart';
 import 'package:vesperium/presentation/theme/vesperium_theme.dart';
 
-/// The root widget: theme, settings and the first screen.
+/// The root widget: theme, settings, the game and the first screen.
 class VesperiumApp extends StatelessWidget {
   const VesperiumApp({
     required this.settings,
-    required this.prepareArt,
+    required this.game,
+    required this.art,
     super.key,
   });
 
   final SettingsController settings;
 
-  /// Draws the title scene ahead of time, so the menu animates smoothly.
-  final Future<void> Function() prepareArt;
+  final GameController game;
+  final ArtCache art;
 
   @override
   Widget build(BuildContext context) {
     return SettingsScope(
       settings: settings,
-      child: MaterialApp(
-        title: 'Vesperium',
-        debugShowCheckedModeBanner: false,
-        theme: buildVesperiumTheme(),
-        builder: (context, child) => _GameTextScale(child: child!),
-        home: LoadingScreen(
-          load: () => Future.wait([settings.load(), prepareArt()]),
+      child: GameScope(
+        game: game,
+        art: art,
+        child: MaterialApp(
+          title: 'Vesperium',
+          debugShowCheckedModeBanner: false,
+          theme: buildVesperiumTheme(),
+          builder: (context, child) => _GameTextScale(child: child!),
+          home: LoadingScreen(
+            load: () => Future.wait([
+              settings.load(),
+              game.load(),
+              LibraryScene.prepare(art),
+            ]),
+          ),
         ),
       ),
     );

@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
+import 'package:vesperium/presentation/common/art_cache.dart';
+import 'package:vesperium/presentation/common/game_scope.dart';
 import 'package:vesperium/presentation/common/library_scene.dart';
 import 'package:vesperium/presentation/common/settings_scope.dart';
 import 'package:vesperium/presentation/theme/vesperium_colors.dart';
@@ -53,7 +55,11 @@ class _LibraryBackdropState extends State<LibraryBackdrop>
       child: Stack(
         fit: StackFit.expand,
         children: [
-          RepaintBoundary(child: CustomPaint(painter: _ScenePainter(_time))),
+          RepaintBoundary(
+            child: CustomPaint(
+              painter: _ScenePainter(_time, GameScope.artOf(context)),
+            ),
+          ),
           if (widget.dim > 0)
             ColoredBox(
               color: VesperiumColors.midnight.withValues(alpha: widget.dim),
@@ -66,9 +72,10 @@ class _LibraryBackdropState extends State<LibraryBackdrop>
 
 /// Scales the scene to cover the screen, with a slow drift of the camera.
 class _ScenePainter extends CustomPainter {
-  _ScenePainter(this.time) : super(repaint: time);
+  _ScenePainter(this.time, this.art) : super(repaint: time);
 
   final Animation<double> time;
+  final ArtCache art;
 
   /// A little larger than needed, so the drift never shows an edge.
   static const double _margin = 1.03;
@@ -76,7 +83,7 @@ class _ScenePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const scene = LibraryScene.size;
+    const scene = ArtCache.sceneSize;
     final scale =
         max(size.width / scene.width, size.height / scene.height) * _margin;
     final swing = sin(time.value * 2 * pi);
@@ -87,9 +94,15 @@ class _ScenePainter extends CustomPainter {
         (size.height - scene.height * scale) / 2,
       )
       ..scale(scale);
-    LibraryScene.paint(canvas, t: time.value, sway: -swing * _drift * 0.7);
+    LibraryScene.paint(
+      canvas,
+      art,
+      t: time.value,
+      sway: -swing * _drift * 0.7,
+    );
   }
 
   @override
-  bool shouldRepaint(_ScenePainter oldDelegate) => oldDelegate.time != time;
+  bool shouldRepaint(_ScenePainter oldDelegate) => 
+      oldDelegate.time != time || oldDelegate.art != art;
 }

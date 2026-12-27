@@ -1,7 +1,7 @@
 # Vesperium: The Library That Remembers You
 
 An original, offline mystery adventure for Android, built with Flutter.
-In development. Current milestone: Phase 2, visual foundation.
+In development. Current milestone: Phase 6, puzzle engine and the first four puzzles.
 
 ## Run it
 

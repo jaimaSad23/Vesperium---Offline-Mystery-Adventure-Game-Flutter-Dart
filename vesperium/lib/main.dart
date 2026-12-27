@@ -1,9 +1,13 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:vesperium/app.dart';
+import 'package:vesperium/application/game_controller.dart';
 import 'package:vesperium/application/settings_controller.dart';
+import 'package:vesperium/data/content/content_loader.dart';
+import 'package:vesperium/data/save/preferences_save_repository.dart';
 import 'package:vesperium/data/settings/preferences_settings_repository.dart';
+import 'package:vesperium/presentation/common/art_cache.dart';
 import 'package:vesperium/presentation/common/display_mode.dart';
-import 'package:vesperium/presentation/common/library_scene.dart';
 import 'package:vesperium/presentation/credits/font_licences.dart';
 
 Future<void> main() async {
@@ -13,7 +17,11 @@ Future<void> main() async {
   runApp(
     VesperiumApp(
       settings: SettingsController(PreferencesSettingsRepository()),
-      prepareArt: LibraryScene.prepare,
+      game: GameController(
+        ContentLoader(rootBundle.loadString),
+        PreferencesSaveRepository(),
+      ),
+      art: ArtCache(),
     ),
   );
 }

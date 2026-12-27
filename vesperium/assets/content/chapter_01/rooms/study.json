@@ -1,0 +1,119 @@
+{
+  "id": "study",
+  "objects": [
+    {
+      "id": "reading_room",
+      "hitArea": {
+        "x": 206,
+        "y": 322,
+        "w": 150,
+        "h": 370
+      },
+      "exit": "reading_room"
+    },
+    {
+      "id": "door_plate",
+      "hitArea": {
+        "x": 376,
+        "y": 392,
+        "w": 96,
+        "h": 64
+      },
+      "interactions": [
+        {
+          "text": "text",
+          "effects": [
+            {
+              "addClue": "C27"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stair_sketch",
+      "hitArea": {
+        "x": 512,
+        "y": 214,
+        "w": 150,
+        "h": 200
+      },
+      "interactions": [
+        {
+          "text": "text",
+          "effects": [
+            {
+              "addClue": "C30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evidence_board",
+      "hitArea": {
+        "x": 760,
+        "y": 150,
+        "w": 430,
+        "h": 250
+      }
+    },
+    {
+      "id": "drafts",
+      "hitArea": {
+        "x": 850,
+        "y": 500,
+        "w": 220,
+        "h": 74
+      },
+      "interactions": [
+        {
+          "text": "text",
+          "effects": [
+            {
+              "addClue": "C29"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cups",
+      "hitArea": {
+        "x": 560,
+        "y": 560,
+        "w": 150,
+        "h": 90
+      },
+      "interactions": [
+        {
+          "text": "text",
+          "effects": [
+            {
+              "addClue": "C28"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ferry",
+      "hitArea": {
+        "x": 1262,
+        "y": 410,
+        "w": 270,
+        "h": 210
+      }
+    },
+    {
+      "id": "seventh_floor",
+      "hitArea": {
+        "x": 1640,
+        "y": 302,
+        "w": 156,
+        "h": 390
+      },
+      "exit": "seventh_floor"
+    }
+  ]
+}

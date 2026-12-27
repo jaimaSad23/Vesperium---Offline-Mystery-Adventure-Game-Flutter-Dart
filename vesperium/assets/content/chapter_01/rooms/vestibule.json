@@ -1,0 +1,200 @@
+{
+  "id": "vestibule",
+  "objects": [
+    {
+      "id": "clock",
+      "hitArea": {
+        "x": 262,
+        "y": 170,
+        "w": 150,
+        "h": 550
+      },
+      "interactions": [
+        {
+          "when": {
+            "puzzle": "P02"
+          },
+          "text": "running"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "clue": "C07"
+              },
+              {
+                "clue": "C03"
+              }
+            ]
+          },
+          "openPuzzle": "P02"
+        },
+        {
+          "when": {
+            "clue": "C07"
+          },
+          "text": "card"
+        },
+        {
+          "text": "text"
+        }
+      ]
+    },
+    {
+      "id": "early_portrait",
+      "hitArea": {
+        "x": 520,
+        "y": 262,
+        "w": 86,
+        "h": 116
+      },
+      "interactions": [
+        {
+          "text": "text",
+          "effects": [
+            {
+              "addClue": "C06"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "last_portrait",
+      "hitArea": {
+        "x": 704,
+        "y": 152,
+        "w": 100,
+        "h": 130
+      },
+      "interactions": [
+        {
+          "text": "text",
+          "effects": [
+            {
+              "addClue": "C05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reading_room",
+      "hitArea": {
+        "x": 862,
+        "y": 226,
+        "w": 276,
+        "h": 490
+      },
+      "exit": "reading_room",
+      "opens": {
+        "puzzle": "P02"
+      }
+    },
+    {
+      "id": "lamp_card",
+      "hitArea": {
+        "x": 1176,
+        "y": 330,
+        "w": 78,
+        "h": 112
+      },
+      "interactions": [
+        {
+          "text": "text",
+          "effects": [
+            {
+              "addClue": "C03"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "desk_lamp",
+      "hitArea": {
+        "x": 1290,
+        "y": 392,
+        "w": 116,
+        "h": 140
+      },
+      "interactions": [
+        {
+          "when": {
+            "clue": "C07"
+          },
+          "text": "done"
+        },
+        {
+          "when": {
+            "flag": "lamp_lit"
+          },
+          "text": "lit"
+        },
+        {
+          "text": "text"
+        }
+      ]
+    },
+    {
+      "id": "register",
+      "hitArea": {
+        "x": 1420,
+        "y": 466,
+        "w": 200,
+        "h": 76
+      },
+      "interactions": [
+        {
+          "when": {
+            "not": {
+              "item": "blotting_sheet"
+            }
+          },
+          "text": "first",
+          "effects": [
+            {
+              "addClue": "C02"
+            },
+            {
+              "addItem": "blotting_sheet"
+            }
+          ]
+        },
+        {
+          "text": "text"
+        }
+      ]
+    },
+    {
+      "id": "coat",
+      "hitArea": {
+        "x": 1692,
+        "y": 300,
+        "w": 108,
+        "h": 400
+      },
+      "interactions": [
+        {
+          "when": {
+            "not": {
+              "item": "matches"
+            }
+          },
+          "text": "first",
+          "effects": [
+            {
+              "addClue": "C04"
+            },
+            {
+              "addItem": "matches"
+            }
+          ]
+        },
+        {
+          "text": "text"
+        }
+      ]
+    }
+  ]
+}

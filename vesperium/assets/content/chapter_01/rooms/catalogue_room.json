@@ -1,0 +1,90 @@
+{
+  "id": "catalogue_room",
+  "objects": [
+    {
+      "id": "reading_room",
+      "hitArea": {
+        "x": 206,
+        "y": 352,
+        "w": 140,
+        "h": 330
+      },
+      "exit": "reading_room"
+    },
+    {
+      "id": "filing_plate",
+      "hitArea": {
+        "x": 404,
+        "y": 470,
+        "w": 170,
+        "h": 236
+      },
+      "interactions": [
+        {
+          "text": "text",
+          "effects": [
+            {
+              "addClue": "C14"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tally",
+      "hitArea": {
+        "x": 410,
+        "y": 214,
+        "w": 160,
+        "h": 190
+      },
+      "interactions": [
+        {
+          "text": "text",
+          "effects": [
+            {
+              "addClue": "C15"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cabinet",
+      "hitArea": {
+        "x": 640,
+        "y": 176,
+        "w": 700,
+        "h": 500
+      }
+    },
+    {
+      "id": "valves",
+      "hitArea": {
+        "x": 1414,
+        "y": 216,
+        "w": 216,
+        "h": 280
+      }
+    },
+    {
+      "id": "tube_log",
+      "hitArea": {
+        "x": 1424,
+        "y": 540,
+        "w": 196,
+        "h": 140
+      }
+    },
+    {
+      "id": "bindery",
+      "hitArea": {
+        "x": 1662,
+        "y": 352,
+        "w": 138,
+        "h": 330
+      },
+      "exit": "bindery"
+    }
+  ]
+}

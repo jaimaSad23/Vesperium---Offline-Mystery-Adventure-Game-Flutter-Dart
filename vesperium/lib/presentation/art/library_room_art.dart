@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:vesperium/presentation/art/paint_tools.dart';
+import 'package:vesperium/presentation/art/room_props.dart';
 
 /// The still parts of the title scene, on a canvas of 2000 x 900.
 ///
@@ -11,6 +12,7 @@ import 'package:vesperium/presentation/art/paint_tools.dart';
 
 const double sceneWidth = 2000;
 const double sceneHeight = 900;
+
 
 const Offset lampCentre = Offset(792, 560);
 const Offset bookCentre = Offset(580, 664);
@@ -80,7 +82,7 @@ void paintView(Canvas canvas) {
   }
   for (var i = 0; i < 7; i++) {
     final cloud = Rect.fromCenter(
-      center: Offset(380 + i * 72, 262 + (i % 3) * 34),
+      center: Offset(380.0 + i * 72, 262.0 + (i % 3) * 34),
       width: 230,
       height: 16,
     );
@@ -135,8 +137,8 @@ void paintView(Canvas canvas) {
 
 void paintRoom(Canvas canvas) {
   _paintWall(canvas);
-  _paintShelves(canvas, -30, 276, 7);
-  _paintShelves(canvas, 1080, 2030, 21);
+  shelves(canvas, const Rect.fromLTRB(-30, 0, 276, 770), 128, 7);
+  shelves(canvas, const Rect.fromLTRB(1080, 0, 2030, 770), 128, 21);
   _paintLadder(canvas);
   _paintWindowFrame(canvas);
   _paintDoor(canvas);
@@ -156,83 +158,10 @@ void _paintWall(Canvas canvas) {
     for (var column = 0; column < 17; column++) {
       final x = 270.0 + column * 50 + (row.isOdd ? 25 : 0);
       canvas.drawPath(
-        starPath(Offset(x, 40 + row * 54), 7),
+        starPath(Offset(x, 40.0 + row * 54), 7),
         solid(0x146E5A8A),
       );
     }
-  }
-}
-
-void _paintShelves(Canvas canvas, double left, double right, int seed) {
-  const spines = [
-    0xFF3A2230,
-    0xFF43291E,
-    0xFF1F2F57,
-    0xFF372B5C,
-    0xFF4A3A20,
-    0xFF1B2745,
-    0xFF55342A,
-    0xFF23403F,
-  ];
-  final random = Random(seed);
-  canvas.drawRect(Rect.fromLTRB(left, 0, right, 770), solid(0xFF05070F));
-
-  for (var shelf = 0; shelf < 6; shelf++) {
-    final base = 122.0 + shelf * 128;
-    var x = left + 12;
-    while (x < right - 34) {
-      final kind = random.nextInt(15);
-      if (kind == 0) {
-        // A gap, where someone used to be.
-        x += 26 + random.nextDouble() * 20;
-        continue;
-      }
-      if (kind == 1 && x < right - 90) {
-        // A few books lying flat.
-        for (var i = 0; i < 3; i++) {
-          final width = 62.0 - i * 7;
-          final flat = Rect.fromLTWH(x, base - 15.0 * (i + 1), width, 14);
-          final shade = spines[random.nextInt(spines.length)];
-          canvas.drawRect(flat, solid(shade));
-          canvas.drawRect(flat, down(flat, [0x26FFFFFF, 0x00000000]));
-        }
-        x += 68;
-        continue;
-      }
-      final width = 13.0 + random.nextInt(21);
-      final height = 72.0 + random.nextInt(38);
-      final spine = Rect.fromLTWH(x, base - height, width, height);
-      canvas.drawRect(spine, solid(spines[random.nextInt(spines.length)]));
-      canvas.drawRect(
-        spine,
-        across(spine, [0x66000000, 0x24FFFFFF, 0x00000000, 0x80000000]),
-      );
-      if (random.nextInt(5) < 2) {
-        const bands = [0.12, 0.17, 0.76, 0.81];
-        for (var i = 0; i < 4; i++) {
-          canvas.drawRect(
-            Rect.fromLTWH(x + 1, spine.top + height * bands[i], width - 2, 1.5),
-            solid(0x88D8B168),
-          );
-        }
-        if (width > 22) {
-          canvas.drawPath(
-            starPath(Offset(x + width / 2, spine.top + height * 0.45), 5),
-            solid(0x99D8B168),
-          );
-        }
-      }
-      x += width + 1.2;
-    }
-    // Shadow under the shelf above, then the board itself.
-    final gloom = Rect.fromLTRB(left, base - 115, right, base - 60);
-    canvas.drawRect(gloom, down(gloom, [0xC0000000, 0x00000000]));
-    final board = Rect.fromLTRB(left, base, right, base + 13);
-    canvas.drawRect(board, down(board, [0xFF4B3323, 0xFF20151A]));
-  }
-  for (var x = left; x <= right; x += 306) {
-    final post = Rect.fromLTWH(x - 9, 0, 18, 770);
-    canvas.drawRect(post, across(post, [0xFF120C10, 0xFF4A3223, 0xFF170F13]));
   }
 }
 
@@ -563,8 +492,8 @@ void _paintLamp(Canvas canvas) {
   );
   for (var i = -2; i < 3; i++) {
     canvas.drawLine(
-      Offset(792 + i * 11, 533),
-      Offset(792 + i * 26, 601),
+      Offset(792.0 + i * 11, 533),
+      Offset(792.0 + i * 26, 601),
       line(0x55803F10, 1.4),
     );
   }

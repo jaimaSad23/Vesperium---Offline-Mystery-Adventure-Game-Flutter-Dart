@@ -21,6 +21,30 @@ abstract final class VesperiumMotion {
   /// One full loop of drifting dust and lamplight.
   static const Duration atmosphere = Duration(seconds: 40);
 
+  /// Walking up to a door, and again out of the dark on the other side.
+  static const Duration walk = Duration(milliseconds: 650);
+  static const Duration walkReduced = Duration(milliseconds: 120);
+
+  /// Leaning closer to something.
+  static const Duration lean = Duration(milliseconds: 420);
+
+  /// Turning a page of the journal, and drawing a thread between clues.
+  static const Duration turnPage = Duration(milliseconds: 520);
+  static const Duration thread = Duration(milliseconds: 1400);
+
+  /// The burst of light under a fingertip.
+  static const Duration touch = Duration(milliseconds: 620);
+
+  /// A lamp catching, and the light that passes over a solved puzzle.
+  static const Duration lamp = Duration(milliseconds: 260);
+  static const Duration solved = Duration(milliseconds: 1100);
+
+  /// The name of a room, shown on arrival.
+  static const Duration roomTitle = Duration(milliseconds: 3200);
+
+  /// How long objects glint when the player looks for them.
+  static const Duration glint = Duration(milliseconds: 2200);
+
   /// How often light passes over the title.
   static const Duration titleGleam = Duration(seconds: 7);
 

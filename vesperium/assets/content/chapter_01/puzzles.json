@@ -1,0 +1,43 @@
+{
+  "puzzles": [
+    {
+      "id": "P01",
+      "kind": "item",
+      "isOpenAtStart": true
+    },
+    {
+      "id": "P02",
+      "kind": "clock",
+      "start": [
+        8,
+        0
+      ],
+      "answer": [
+        9,
+        10
+      ]
+    },
+    {
+      "id": "P03",
+      "kind": "linked_lamps",
+      "lamps": 7,
+      "lit": [
+        1,
+        2,
+        4,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "P04",
+      "kind": "page_diff",
+      "sentences": 5,
+      "effects": [
+        {
+          "addClue": "C13"
+        }
+      ]
+    }
+  ]
+}

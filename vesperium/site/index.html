@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vesperium: The Library That Remembers You</title>
+<meta name="description" content="A free, offline mystery adventure for Android. Six rooms, 14 puzzles and three endings.">
+<meta name="theme-color" content="#0E1424">
+<meta property="og:title" content="Vesperium: The Library That Remembers You">
+<meta property="og:description" content="Every book has a story. One of them is yours.">
+<meta property="og:image" content="images/share.jpg">
+<!-- Only needed if the site is not at name.github.io/repository. Write "name/repository". -->
+<meta name="github-repository" content="">
+<link rel="icon" href="images/icon.png">
+<link rel="preload" href="fonts/CormorantGaramond-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <img class="scene" src="images/hero.webp" width="2011" height="904" alt="A library at night: a desk by a tall window, a lit lamp, and a door of violet light standing ajar.">
+  <div class="welcome">
+    <h1>Vesperium</h1>
+    <p class="subtitle">The Library That Remembers You</p>
+    <p class="pitch">A keeper has vanished, and nobody can remember his name. A mystery adventure for Android, free and fully offline.</p>
+    <a class="download" data-download href="#install">Download for Android</a>
+    <p class="status" data-status role="status">For Android 7.0 or later</p>
+  </div>
+</header>
+
+<main>
+  <section class="register">
+    <div class="words">
+      <h2>You are expected</h2>
+      <p>An unsigned letter makes you keeper of a library above a harbour town. You have never been there. You open the register to sign in.</p>
+      <label for="name">Sign the register</label>
+      <input id="name" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Your name">
+      <p class="quiet">Your name stays on this page. It is not sent anywhere.</p>
+    </div>
+    <div class="page" aria-live="polite">
+      <p class="heading">Register of Keepers</p>
+      <p class="entry"><span id="signed">Rowan Vale</span><span class="year">Year 197</span></p>
+      <p class="found" id="found">It is already there. The ink is seventeen years old.</p>
+    </div>
+  </section>
+
+  <section class="rooms" aria-labelledby="rooms-title">
+    <h2 id="rooms-title">Look around</h2>
+    <div class="strip" tabindex="0" role="group" aria-label="Pictures of the game. Scroll sideways to see more.">
+      <figure><img src="images/vestibule.webp" width="1600" height="719" loading="lazy" alt="A tall hall with a stopped clock, a row of portraits and a coat on a stand."><figcaption>The Vestibule. The clock has stopped at eight.</figcaption></figure>
+      <figure><img src="images/reading_room.webp" width="1600" height="719" loading="lazy" alt="A great reading room with two storeys of books, seven dark lamps and a man in a dark suit."><figcaption>The Great Reading Room. Seven lamps, all of them dark.</figcaption></figure>
+      <figure><img src="images/conversation.webp" width="1600" height="719" loading="lazy" alt="Mr. Lisle asks: What may I look up for you? Three answers are offered."><figcaption>Mr. Lisle is courteous. He is not always truthful.</figcaption></figure>
+      <figure><img src="images/journal.webp" width="1600" height="719" loading="lazy" alt="An open journal with a list of clues and a picture of a card with times on it."><figcaption>Your journal keeps what you find, and lets you join clues together.</figcaption></figure>
+      <figure><img src="images/puzzle.webp" width="1600" height="719" loading="lazy" alt="A large clock face standing at eight o'clock, with controls for its hands."><figcaption>One of 14 puzzles. None has a timer.</figcaption></figure>
+      <figure><img src="images/bindery.webp" width="1600" height="719" loading="lazy" alt="A warm bindery with a stove, bottles of ink and an old woman in an apron."><figcaption>The Bindery. Four blue cups on six hooks.</figcaption></figure>
+      <figure><img src="images/study.webp" width="1600" height="719" loading="lazy" alt="A violet study with two cups on a table and a model ferry under glass."><figcaption>The Study, abandoned in the middle of an evening.</figcaption></figure>
+    </div>
+    <p class="quiet">Pictures made from the game's own artwork. Details may differ on your phone.</p>
+  </section>
+
+  <section class="facts" aria-labelledby="facts-title">
+    <h2 id="facts-title">What you are downloading</h2>
+    <dl>
+      <div><dt>One complete chapter</dt><dd>Six rooms, 34 clues, two decisions and three endings.</dd></div>
+      <div><dt>No way to fail</dt><dd>Every puzzle has three free hints, from a nudge to nearly the answer.</dd></div>
+      <div><dt>Nothing to pay, nothing to watch</dt><dd>No purchases, no advertisements and no account.</dd></div>
+      <div><dt>Nothing leaves your phone</dt><dd>The game does not ask for internet access. <a href="privacy.html">Read the privacy policy</a>.</dd></div>
+      <div><dt>Made to be comfortable</dt><dd>Large text, high contrast, reduced motion, and full play without sound.</dd></div>
+    </dl>
+  </section>
+
+  <section class="install" id="install" aria-labelledby="install-title" tabindex="-1">
+    <h2 id="install-title">Installing it</h2>
+    <ol>
+      <li><strong>Download the file</strong> on your Android phone. Your browser may warn you about APK files, as it does for every app from outside a store.</li>
+      <li><strong>Open vesperium.apk</strong> from your downloads.</li>
+      <li><strong>Allow your browser to install apps</strong> if Android asks. You can switch this off again afterwards.</li>
+      <li><strong>Tap Install.</strong> If your phone does not allow it, your version of Android may accept apps from registered developers only.</li>
+    </ol>
+    <a class="download" data-download href="#install">Download for Android</a>
+    <p class="status" data-status>For Android 7.0 or later</p>
+  </section>
+</main>
+
+<footer>
+  <p>Vesperium: The Library That Remembers You</p>
+  <nav aria-label="More">
+    <a href="privacy.html">Privacy policy</a>
+    <a data-source href="https://github.com" hidden>Source code</a>
+    <a data-releases href="https://github.com" hidden>All versions</a>
+  </nav>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>

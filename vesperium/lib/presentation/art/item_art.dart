@@ -16,6 +16,14 @@ void paintItem(Canvas canvas, Size size, String id) {
       _matches(canvas);
     case 'blotting_sheet':
       _blottingSheet(canvas);
+    case 'capsule':
+      _capsule(canvas);
+    case 'study_key':
+      _key(canvas);
+    case 'lantern':
+      _lantern(canvas);
+    case 'keepers_pen':
+      _pen(canvas);
     default:
       canvas.drawPath(starPath(middle, 30), solid(0xFFC9A45C));
   }
@@ -67,5 +75,96 @@ void _blottingSheet(Canvas canvas) {
     );
   }
   canvas.drawLine(const Offset(24, 11), const Offset(-27, 10), ink);
+  canvas.restore();
+}
+
+void _capsule(Canvas canvas) {
+  canvas.save();
+  canvas.translate(50, 50);
+  canvas.rotate(-0.6);
+  const tube = Rect.fromLTRB(-30, -13, 30, 13);
+  canvas.drawRect(tube.shift(const Offset(2, 5)), solid(0x66000000));
+  canvas.drawRect(tube, down(tube, [0xFFF2D08A, 0xFFB08D4E, 0xFF6E4A22]));
+  for (var i = 0; i < 2; i++) {
+    final x = i == 0 ? -38.0 : 28.0;
+    final collar = Rect.fromLTWH(x, -16, 10, 32);
+    canvas.drawRect(collar, down(collar, [0xFF7A3B4A, 0xFF3A1A26]));
+  }
+  const pane = Rect.fromLTRB(-16, -6, 16, 7);
+  canvas.drawRect(pane, solid(0xFFF5ECD6));
+  canvas.drawLine(const Offset(-12, -2), const Offset(11, -2), line(0xFF503A5C, 1.6));
+  canvas.drawLine(const Offset(-12, 3), const Offset(5, 3), line(0xFF503A5C, 1.6));
+  canvas.drawRect(pane, line(0xFF6E4A22, 1.6));
+  canvas.restore();
+}
+
+void _key(Canvas canvas) {
+  canvas.save();
+  canvas.translate(50, 50);
+  canvas.rotate(0.7);
+  canvas.drawCircle(const Offset(-20, 0), 13, line(0xFF4A5068, 9));
+  canvas.drawCircle(const Offset(-20, 0), 13, line(0xFFC9D2E6, 5));
+  canvas.drawLine(const Offset(-7, 0), const Offset(36, 0), line(0xFF4A5068, 9));
+  canvas.drawLine(const Offset(-7, 0), const Offset(36, 0), line(0xFFC9D2E6, 5));
+  for (var i = 0; i < 2; i++) {
+    final x = 24.0 + i * 10;
+    canvas.drawLine(Offset(x, 0), Offset(x, 11), line(0xFFC9D2E6, 5));
+  }
+  // A scrap of binder's thread.
+  canvas.drawPath(
+    Path()
+      ..moveTo(-33, 2)
+      ..quadraticBezierTo(-46, 14, -36, 24)
+      ..quadraticBezierTo(-28, 30, -34, 38),
+    line(0xFFA8324A, 2.4),
+  );
+  canvas.restore();
+}
+
+void _lantern(Canvas canvas) {
+  canvas.drawArc(
+    const Rect.fromLTRB(34, 6, 66, 42),
+    3.3,
+    2.8,
+    false,
+    line(0xFFC9A45C, 3),
+  );
+  const flame = Offset(50, 56);
+  canvas.drawCircle(flame, 40, glow(flame, 40, 0xFFFFC870, 0.8));
+  const cage = Rect.fromLTRB(33, 32, 67, 76);
+  canvas.drawRect(cage, down(cage, [0xFFFFE9B0, 0xFFFFB95E]));
+  canvas.drawPath(starPath(flame, 13), solid(0xFFFFFBF0));
+  for (var i = 0; i < 3; i++) {
+    canvas.drawLine(Offset(33.0 + i * 17, 32), Offset(33.0 + i * 17, 76), line(0xFF3A2A1C, 3));
+  }
+  canvas.drawPath(
+    Path()
+      ..moveTo(28, 34)
+      ..lineTo(50, 20)
+      ..lineTo(72, 34)
+      ..close(),
+    solid(0xFF8A6838),
+  );
+  canvas.drawRect(const Rect.fromLTRB(28, 75, 72, 84), solid(0xFF8A6838));
+}
+
+void _pen(Canvas canvas) {
+  canvas.save();
+  canvas.translate(50, 50);
+  canvas.rotate(-0.8);
+  const barrel = Rect.fromLTRB(-12, -4.5, 40, 4.5);
+  canvas.drawRect(barrel.shift(const Offset(2, 4)), solid(0x66000000));
+  canvas.drawRect(barrel, down(barrel, [0xFF8E63E8, 0xFF4A2F78, 0xFF221540]));
+  canvas.drawRect(const Rect.fromLTRB(-16, -5.5, -8, 5.5), solid(0xFFD8B168));
+  canvas.drawPath(
+    Path()
+      ..moveTo(-16, -5)
+      ..quadraticBezierTo(-30, -6, -42, 0)
+      ..quadraticBezierTo(-30, 6, -16, 5)
+      ..close(),
+    solid(0xFFF2D08A),
+  );
+  canvas.drawLine(const Offset(-40, 0), const Offset(-22, 0), line(0xFF3A2A1C, 1.4));
+  canvas.drawCircle(const Offset(-21, 0), 1.8, solid(0xFF3A2A1C));
   canvas.restore();
 }

@@ -12,10 +12,12 @@ final class Puzzle {
     required Iterable<String> hints,
     Iterable<Effect> effects = const [],
     Map<String, String> replies = const {},
+    Iterable<String> details = const [],
     this.isOpenAtStart = false,
   }) : hints = List.unmodifiable(hints),
        effects = List.unmodifiable(effects),
-       replies = Map.unmodifiable(replies);
+       replies = Map.unmodifiable(replies),
+       details = List.unmodifiable(details);
 
   /// A nudge, then the method, then nearly the answer.
   static const int hintCount = 3;
@@ -35,6 +37,9 @@ final class Puzzle {
 
   /// The text for each of [PuzzleRules.replies].
   final Map<String, String> replies;
+
+  /// Whatever else is written on the board. The board gives it a meaning.
+  final List<String> details;
 
   /// Whether its hints can be asked for from the first moment.
   final bool isOpenAtStart;

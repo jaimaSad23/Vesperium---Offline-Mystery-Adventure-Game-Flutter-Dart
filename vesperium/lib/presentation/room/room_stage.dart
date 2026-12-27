@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:vesperium/domain/content/room.dart';
+import 'package:vesperium/domain/engine/condition.dart';
 import 'package:vesperium/domain/engine/game_state.dart';
 import 'package:vesperium/presentation/art/paint_tools.dart';
 import 'package:vesperium/presentation/art/room_life_art.dart';
@@ -174,7 +175,7 @@ class _RoomStageState extends State<RoomStage> with TickerProviderStateMixin {
 ///
 /// Touches themselves are handled by the stage, which picks the nearest
 /// object where enlarged areas overlap.
-class _Hotspot extends StatelessWidget {
+class _Hotspot extends StatefulWidget {
   const _Hotspot({
     required this.object,
     required this.area,
@@ -188,17 +189,41 @@ class _Hotspot extends StatelessWidget {
   final VoidCallback onTouched;
 
   @override
+  State<_Hotspot> createState() => _HotspotState();
+}
+
+class _HotspotState extends State<_Hotspot> {
+  /// Whether a keyboard or game controller is on this object.
+  bool _isFocused = false;
+
+  @override
   Widget build(BuildContext context) {
     return Positioned.fromRect(
-      rect: area,
+      rect: widget.area,
       child: Semantics(
         button: true,
-        label: object.label,
-        onTap: onTouched,
-        child: FadeTransition(
-          opacity: light,
-          child: CustomPaint(
-            painter: _MarkPainter(isExit: object is RoomExit),
+        label: widget.object.label,
+        onTap: widget.onTouched,
+        child: FocusableActionDetector(
+          includeFocusSemantics: false,
+          onShowFocusHighlight: (isFocused) =>
+              setState(() => _isFocused = isFocused),
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) {
+                widget.onTouched();
+                return null;
+              },
+            ),
+          },
+          child: FadeTransition(
+            opacity: _isFocused ? kAlwaysCompleteAnimation : widget.light,
+            child: CustomPaint(
+              painter: _MarkPainter(
+                isExit: widget.object is RoomExit,
+                isFocused: _isFocused,
+              ),
+            ),
           ),
         ),
       ),
@@ -207,9 +232,10 @@ class _Hotspot extends StatelessWidget {
 }
 
 class _MarkPainter extends CustomPainter {
-  const _MarkPainter({required this.isExit});
+  const _MarkPainter({required this.isExit, required this.isFocused});
 
   final bool isExit;
+  final bool isFocused;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -226,10 +252,12 @@ class _MarkPainter extends CustomPainter {
         Paint()..color = VesperiumColors.gleam,
       );
     if (isExit) canvas.drawCircle(centre, 17, line(0xFFE3CCFF, 1.8));
+    if (isFocused) canvas.drawCircle(centre, 23, line(0xFFFFF3D0, 2.5));
   }
 
   @override
-  bool shouldRepaint(_MarkPainter oldDelegate) => oldDelegate.isExit != isExit;
+  bool shouldRepaint(_MarkPainter oldDelegate) =>
+      oldDelegate.isExit != isExit || oldDelegate.isFocused != isFocused;
 }
 
 class _RoomPainter extends CustomPainter {
@@ -265,6 +293,14 @@ class _RoomPainter extends CustomPainter {
     _driftCamera(canvas, moment);
     cache.draw(canvas, pictureName(room), art.paintStill);
     art.paintChanges?.call(canvas, moment, state);
+    for (final exit in room.exits) {
+      if (exit.opens is Always || !exit.opens.isMet(state)) continue;
+      final area = exit.area;
+      paintUnlocked(
+        canvas,
+        Rect.fromLTRB(area.x, area.y, area.right, area.bottom),
+      );
+    }
     paintRoomLife(canvas, moment, art.lights, art.dustRise);
     art.paintExtra?.call(canvas, moment);
     paintMist(canvas, moment, art.mist);

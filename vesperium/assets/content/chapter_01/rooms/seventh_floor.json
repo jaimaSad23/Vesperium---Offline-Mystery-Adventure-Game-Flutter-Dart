@@ -37,7 +37,34 @@
         "y": 170,
         "w": 880,
         "h": 220
-      }
+      },
+      "interactions": [
+        {
+          "when": {
+            "puzzle": "P13"
+          },
+          "text": "level"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "clue": "C12"
+              },
+              {
+                "clue": "C31"
+              },
+              {
+                "clue": "C33"
+              }
+            ]
+          },
+          "openPuzzle": "P13"
+        },
+        {
+          "text": "text"
+        }
+      ]
     },
     {
       "id": "register",
@@ -46,7 +73,49 @@
         "y": 470,
         "w": 240,
         "h": 240
-      }
+      },
+      "interactions": [
+        {
+          "when": {
+            "puzzle": "P14"
+          },
+          "playScene": "finale"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "item": "keepers_pen"
+              },
+              {
+                "clue": "C03"
+              },
+              {
+                "clue": "C04"
+              },
+              {
+                "clue": "C05"
+              },
+              {
+                "clue": "C20"
+              },
+              {
+                "clue": "C27"
+              }
+            ]
+          },
+          "openPuzzle": "P14"
+        },
+        {
+          "when": {
+            "item": "keepers_pen"
+          },
+          "text": "waiting"
+        },
+        {
+          "text": "text"
+        }
+      ]
     },
     {
       "id": "your_book",

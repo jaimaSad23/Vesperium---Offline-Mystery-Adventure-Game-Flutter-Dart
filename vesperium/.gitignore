@@ -46,3 +46,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Test output
+/test_result.txt
+
+# Finished builds. They belong to GitHub Releases
+/release/

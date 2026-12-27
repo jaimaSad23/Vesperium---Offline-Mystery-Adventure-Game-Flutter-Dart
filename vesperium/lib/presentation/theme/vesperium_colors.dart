@@ -33,6 +33,8 @@ abstract final class VesperiumColors {
     (antiqueGold, inkBlue),
     (candlelight, midnight),
     (candlelight, inkBlue),
+    (gleam, midnight),
+    (gleam, inkBlue),
     (darkWood, parchment),
     (violetInk, parchment),
     (candlelight, darkWood),

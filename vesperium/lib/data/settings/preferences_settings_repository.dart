@@ -10,6 +10,9 @@ final class PreferencesSettingsRepository implements SettingsRepository {
   static const _textSize = 'settings.text_size';
   static const _reduceMotion = 'settings.reduce_motion';
   static const _showObjects = 'settings.show_objects';
+  static const _instantText = 'settings.instant_text';
+  static const _highContrast = 'settings.high_contrast';
+  static const _vibration = 'settings.vibration';
 
   Future<SharedPreferencesWithCache>? _store;
 
@@ -23,6 +26,9 @@ final class PreferencesSettingsRepository implements SettingsRepository {
             _textSize,
             _reduceMotion,
             _showObjects,
+            _instantText,
+            _highContrast,
+            _vibration,
           },
         ),
       );
@@ -38,6 +44,9 @@ final class PreferencesSettingsRepository implements SettingsRepository {
       textSize: TextSize.fromKey(store.getString(_textSize)),
       reduceMotion: store.getBool(_reduceMotion) ?? defaults.reduceMotion,
       showObjects: store.getBool(_showObjects) ?? defaults.showObjects,
+      instantText: store.getBool(_instantText) ?? defaults.instantText,
+      highContrast: store.getBool(_highContrast) ?? defaults.highContrast,
+      vibration: store.getBool(_vibration) ?? defaults.vibration,
     );
   }
 
@@ -50,5 +59,8 @@ final class PreferencesSettingsRepository implements SettingsRepository {
     await store.setString(_textSize, settings.textSize.key);
     await store.setBool(_reduceMotion, settings.reduceMotion);
     await store.setBool(_showObjects, settings.showObjects);
+    await store.setBool(_instantText, settings.instantText);
+    await store.setBool(_highContrast, settings.highContrast);
+    await store.setBool(_vibration, settings.vibration);
   }
 }

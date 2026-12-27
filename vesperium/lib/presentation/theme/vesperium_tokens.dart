@@ -16,6 +16,7 @@ abstract final class VesperiumSpace {
 abstract final class VesperiumMotion {
   static const Duration press = Duration(milliseconds: 150);
   static const Duration page = Duration(milliseconds: 450);
+  static const Duration enter = Duration(milliseconds: 1100);
   static const Duration pageReduced = Duration(milliseconds: 120);
 
   /// One full loop of drifting dust and lamplight.
@@ -24,6 +25,15 @@ abstract final class VesperiumMotion {
   /// Walking up to a door, and again out of the dark on the other side.
   static const Duration walk = Duration(milliseconds: 650);
   static const Duration walkReduced = Duration(milliseconds: 120);
+
+  /// A panel coming out of the dark, or going back into it.
+  static const Duration panel = Duration(milliseconds: 260);
+
+  /// Something new being noticed: an item found, a clue counted.
+  static const Duration notice = Duration(milliseconds: 700);
+
+  /// One breath of someone who is listening.
+  static const Duration breath = Duration(milliseconds: 4600);
 
   /// Leaning closer to something.
   static const Duration lean = Duration(milliseconds: 420);
@@ -38,6 +48,9 @@ abstract final class VesperiumMotion {
   /// A lamp catching, and the light that passes over a solved puzzle.
   static const Duration lamp = Duration(milliseconds: 260);
   static const Duration solved = Duration(milliseconds: 1100);
+
+  /// How long one letter of speech takes to appear.
+  static const Duration letter = Duration(milliseconds: 20);
 
   /// The name of a room, shown on arrival.
   static const Duration roomTitle = Duration(milliseconds: 3200);
@@ -124,6 +137,16 @@ class VesperiumTokens extends ThemeExtension<VesperiumTokens> {
       height: 1.6,
       color: VesperiumColors.darkWood,
     ),
+  );
+
+  /// The same styles in the brightest colours of the palette.
+  VesperiumTokens get highContrast => copyWith(
+    display: display.copyWith(color: VesperiumColors.candlelight),
+    title: title.copyWith(color: VesperiumColors.candlelight),
+    menu: menu.copyWith(color: VesperiumColors.gleam),
+    heading: heading.copyWith(color: VesperiumColors.gleam),
+    body: body.copyWith(color: VesperiumColors.gleam),
+    note: note.copyWith(color: VesperiumColors.parchment),
   );
 
   final TextStyle display;

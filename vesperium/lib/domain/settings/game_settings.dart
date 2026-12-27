@@ -25,6 +25,9 @@ final class GameSettings {
     this.textSize = TextSize.standard,
     this.reduceMotion = false,
     this.showObjects = false,
+    this.instantText = false,
+    this.highContrast = false,
+    this.vibration = true,
   }) : ambienceVolume = _volume(ambienceVolume),
        effectsVolume = _volume(effectsVolume);
 
@@ -37,6 +40,15 @@ final class GameSettings {
   /// Whether rooms mark the objects that can be touched.
   final bool showObjects;
 
+  /// Whether speech appears all at once instead of letter by letter.
+  final bool instantText;
+
+  /// Whether text is brighter and the scene behind it darker.
+  final bool highContrast;
+
+  /// Whether puzzles answer with a touch of vibration.
+  final bool vibration;
+
   GameSettings copyWith({
     double? ambienceVolume,
     double? effectsVolume,
@@ -44,6 +56,9 @@ final class GameSettings {
     TextSize? textSize,
     bool? reduceMotion,
     bool? showObjects,
+    bool? instantText,
+    bool? highContrast,
+    bool? vibration,
   }) {
     return GameSettings(
       ambienceVolume: ambienceVolume ?? this.ambienceVolume,
@@ -52,6 +67,9 @@ final class GameSettings {
       textSize: textSize ?? this.textSize,
       reduceMotion: reduceMotion ?? this.reduceMotion,
       showObjects: showObjects ?? this.showObjects,
+      instantText: instantText ?? this.instantText,
+      highContrast: highContrast ?? this.highContrast,
+      vibration: vibration ?? this.vibration,
     );
   }
 
@@ -66,7 +84,10 @@ final class GameSettings {
       other.muted == muted &&
       other.textSize == textSize &&
       other.reduceMotion == reduceMotion &&
-      other.showObjects == showObjects;
+      other.showObjects == showObjects &&
+      other.instantText == instantText &&
+      other.highContrast == highContrast &&
+      other.vibration == vibration;
 
   @override
   int get hashCode => Object.hash(
@@ -76,5 +97,8 @@ final class GameSettings {
     textSize,
     reduceMotion,
     showObjects,
+    instantText,
+    highContrast,
+    vibration,
   );
 }

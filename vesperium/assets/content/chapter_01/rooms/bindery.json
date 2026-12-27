@@ -84,7 +84,47 @@
         "y": 506,
         "w": 200,
         "h": 110
-      }
+      },
+      "interactions": [
+        {
+          "when": {
+            "puzzle": "P07"
+          },
+          "text": "named"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "clue": "C18"
+              },
+              {
+                "clue": "C19"
+              },
+              {
+                "item": "blotting_sheet"
+              }
+            ]
+          },
+          "openPuzzle": "P07"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "clue": "C18"
+              },
+              {
+                "clue": "C19"
+              }
+            ]
+          },
+          "text": "sample"
+        },
+        {
+          "text": "text"
+        }
+      ]
     },
     {
       "id": "sorting_table",
@@ -93,7 +133,24 @@
         "y": 540,
         "w": 180,
         "h": 80
-      }
+      },
+      "interactions": [
+        {
+          "when": {
+            "puzzle": "P08"
+          },
+          "text": "done"
+        },
+        {
+          "when": {
+            "clue": "C22"
+          },
+          "openPuzzle": "P08"
+        },
+        {
+          "text": "text"
+        }
+      ]
     },
     {
       "id": "sewing_frame",
@@ -102,7 +159,38 @@
         "y": 440,
         "w": 190,
         "h": 176
-      }
+      },
+      "interactions": [
+        {
+          "when": {
+            "puzzle": "P09"
+          },
+          "text": "loose"
+        },
+        {
+          "when": {
+            "clue": "C23"
+          },
+          "openPuzzle": "P09"
+        },
+        {
+          "text": "text"
+        }
+      ]
+    },
+    {
+      "id": "nerys",
+      "hitArea": {
+        "x": 1396,
+        "y": 372,
+        "w": 124,
+        "h": 320
+      },
+      "interactions": [
+        {
+          "playScene": "nerys"
+        }
+      ]
     }
   ]
 }

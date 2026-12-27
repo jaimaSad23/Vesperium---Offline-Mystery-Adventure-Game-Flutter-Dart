@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:vesperium/domain/sound/sounds.dart';
 import 'package:vesperium/presentation/art/ornament_art.dart';
 import 'package:vesperium/presentation/common/gilded_title.dart';
 import 'package:vesperium/presentation/common/settings_scope.dart';
+import 'package:vesperium/presentation/common/sound_scope.dart';
 import 'package:vesperium/presentation/navigation/app_routes.dart';
 import 'package:vesperium/presentation/theme/vesperium_tokens.dart';
 
@@ -36,7 +38,9 @@ class _LoadingScreenState extends State<LoadingScreen>
       widget.load(),
       Future<void>.delayed(VesperiumMotion.titleCard),
     ]);
-    if (mounted) replaceWithScreen(context, AppScreen.menu);
+    if (!mounted) return;
+    SoundScope.of(context).surround(Ambience.title);
+    replaceWithScreen(context, AppScreen.menu);
   }
 
   @override

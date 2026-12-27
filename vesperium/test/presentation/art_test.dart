@@ -1,9 +1,12 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vesperium/data/save/save_codec.dart';
 import 'package:vesperium/domain/content/room_id.dart';
+import 'package:vesperium/presentation/art/character_art.dart';
 import 'package:vesperium/presentation/art/item_art.dart';
 import 'package:vesperium/presentation/art/journal_art.dart';
 import 'package:vesperium/presentation/art/library_atmosphere_art.dart';
@@ -37,6 +40,30 @@ void main() {
     expect(swell(0.1, 0.2, 0.4), 0);
     expect(swell(0.3, 0.2, 0.4), closeTo(1, 0.0001));
     expect(swell(0.5, 0.2, 0.4), 0);
+  });
+
+  test('a kept light looks like a new one', () async {
+    const at = Offset(50, 50);
+    Future<ByteData> lightBy(void Function(Canvas canvas) paint) => _pixels(
+      (canvas) {
+        canvas.drawPaint(solid(0xFF0E1424));
+        paint(canvas);
+      },
+      width: 100,
+      height: 100,
+    );
+    final fresh = await lightBy(
+      (canvas) => canvas.drawCircle(at, 40, glow(at, 40, 0xFFFFB95E, 0.6)),
+    );
+    final kept = await lightBy(
+      (canvas) => drawGlow(canvas, at, 40, 0xFFFFB95E, 0.6),
+    );
+    for (final (x, y) in const [(50, 50), (60, 45), (75, 50), (50, 82)]) {
+      for (var part = 0; part < 3; part++) {
+        final byte = (y * 100 + x) * 4 + part;
+        expect(kept.getUint8(byte), closeTo(fresh.getUint8(byte), 3));
+      }
+    }
   });
 
   test('the glass is open and the wall is solid', () async {
@@ -103,6 +130,22 @@ void main() {
       drawings,
       isNot(contains(unknown.buffer.asUint8List().join(','))),
     );
+  });
+
+  test('everyone who speaks has a face of their own', () async {
+    final json = File('assets/content/chapter_01/story.json');
+    final story = jsonDecode(json.readAsStringSync()) as Map<String, Object?>;
+    final cast = (story['characters']! as List<Object?>).cast<String>();
+    final faces = <String>{};
+    for (final id in [...cast, 'unknown']) {
+      final data = await _pixels(
+        (canvas) => paintBust(canvas, const Size(60, 68), id),
+        width: 60,
+        height: 68,
+      );
+      faces.add(data.buffer.asUint8List().join(','));
+    }
+    expect(faces, hasLength(cast.length + 1));
   });
 
   test('the ornaments can be painted at small and large sizes', () {

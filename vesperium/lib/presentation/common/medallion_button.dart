@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vesperium/presentation/art/journal_art.dart';
 import 'package:vesperium/presentation/common/ornaments.dart';
+import 'package:vesperium/presentation/common/pressable.dart';
+import 'package:vesperium/presentation/common/settings_scope.dart';
 import 'package:vesperium/presentation/theme/vesperium_colors.dart';
 import 'package:vesperium/presentation/theme/vesperium_tokens.dart';
 
@@ -28,9 +30,8 @@ class MedallionButton extends StatelessWidget {
       onTap: onPressed,
       child: Tooltip(
         message: tooltip,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onPressed,
+        child: Pressable(
+          onPressed: onPressed,
           child: SizedBox.square(
             dimension: VesperiumSpace.touchTarget + 4,
             child: CustomPaint(
@@ -41,7 +42,23 @@ class MedallionButton extends StatelessWidget {
                 children: [
                   Icon(icon, color: VesperiumColors.candlelight, size: 24),
                   if (count > 0)
-                    Positioned(top: -2, right: -2, child: _Count(count)),
+                    Positioned(
+                      top: -2,
+                      right: -2,
+                      // Swells once whenever something is added.
+                      child: TweenAnimationBuilder<double>(
+                        key: ValueKey(count),
+                        tween: Tween(
+                          begin: reduceMotionOf(context) ? 1 : 1.7,
+                          end: 1,
+                        ),
+                        duration: VesperiumMotion.notice,
+                        curve: Curves.easeOutBack,
+                        builder: (context, scale, child) =>
+                            Transform.scale(scale: scale, child: child),
+                        child: _Count(count),
+                      ),
+                    ),
                 ],
               ),
             ),

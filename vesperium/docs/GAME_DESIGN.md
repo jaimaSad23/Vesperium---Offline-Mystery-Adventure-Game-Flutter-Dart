@@ -625,7 +625,7 @@ Layered 2D scenes: painted background shapes, SVG furniture and props, and Flutt
 
 ### Sound
 
-One ambience per room, one theme for the menu and endings, and about twenty effects. Separate sliders for ambience and effects, plus mute. Everything conveyed by sound is also shown.
+One ambience per room, a theme for the menu, a second for the ending, and sixteen effects. Separate sliders for ambience and effects, plus mute. Everything conveyed by sound is also shown.
 
 ### Accessibility
 

@@ -24,6 +24,9 @@ void main() {
       textSize: TextSize.extraLarge,
       reduceMotion: true,
       showObjects: true,
+      instantText: true,
+      highContrast: true,
+      vibration: false,
     );
     await PreferencesSettingsRepository().save(saved);
 

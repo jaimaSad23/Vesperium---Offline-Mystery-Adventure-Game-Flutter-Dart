@@ -11,6 +11,9 @@ sealed class Condition {
     HasFlag(:final id) => state.flags.contains(id),
     HasLink(:final id) => state.links.contains(id),
     HasSolved(:final id) => state.isSolved(id),
+    HasSeen(:final id) => state.seenScenes.contains(id),
+    HasDecided(:final id, option: null) => state.decisions.containsKey(id),
+    HasDecided(:final id, :final option) => state.decisions[id] == option,
     Not(:final condition) => !condition.isMet(state),
     AllOf(:final conditions) => conditions.every((it) => it.isMet(state)),
     AnyOf(:final conditions) => conditions.any((it) => it.isMet(state)),
@@ -31,7 +34,9 @@ sealed class Condition {
           HasClue() ||
           HasFlag() ||
           HasLink() ||
-          HasSolved():
+          HasSolved() ||
+          HasSeen() ||
+          HasDecided():
         break;
     }
   }
@@ -65,6 +70,19 @@ final class HasLink extends Condition {
 final class HasSolved extends Condition {
   const HasSolved(this.id);
   final String id;
+}
+
+/// Whether a scene has been played to its end.
+final class HasSeen extends Condition {
+  const HasSeen(this.id);
+  final String id;
+}
+
+/// Whether a decision has been made, and as [option] if one is given.
+final class HasDecided extends Condition {
+  const HasDecided(this.id, [this.option]);
+  final String id;
+  final String? option;
 }
 
 final class Not extends Condition {

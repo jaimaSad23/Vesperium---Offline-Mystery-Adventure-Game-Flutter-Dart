@@ -41,7 +41,7 @@ void main() {
     await openMenu(
       tester,
       FakeSettingsRepository(stillSettings),
-      size: const Size(1280, 1100),
+      size: const Size(1280, 1600),
     );
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

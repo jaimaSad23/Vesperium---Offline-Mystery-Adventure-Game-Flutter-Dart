@@ -3,26 +3,60 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vesperium/presentation/puzzles/puzzle_panel.dart';
 import 'package:vesperium/presentation/room/room_stage.dart';
 import 'package:vesperium/presentation/room/scene_transform.dart';
+import 'package:vesperium/presentation/story/dialogue_panel.dart';
 
 import '../helpers/app_harness.dart';
 
 /// A game about to meet [puzzle], in the room where it stands.
 FakeSaveRepository _before(String puzzle) {
-  const clock = '"P02":{"board":[9,2,1],"hintsRead":0}';
-  const lamps = '"P03":{"board":[1,1,0,1,0,1,1],"hintsRead":0}';
-  final (room, clues, solved) = switch (puzzle) {
-    'P02' => ('vestibule', '"C01","C03","C07"', ''),
-    'P03' => ('reading_room', '"C01","C09"', ',$clock'),
-    _ => ('reading_room', '"C01","C11"', ',$clock,$lamps'),
+  final (room, clues, items) = switch (puzzle) {
+    'P02' => ('vestibule', ['C03', 'C07'], <String>[]),
+    'P03' => ('reading_room', ['C09'], <String>[]),
+    'P04' => ('reading_room', ['C11'], <String>[]),
+    'P05' => ('catalogue_room', ['C13', 'C14'], <String>[]),
+    'P06' => ('catalogue_room', ['C16'], ['capsule']),
+    'P07' => ('bindery', ['C18', 'C19'], ['blotting_sheet']),
+    'P08' => ('bindery', ['C22'], <String>[]),
+    'P09' => ('bindery', ['C23'], <String>[]),
+    'P10' => ('study', ['C12', 'C23'], <String>[]),
+    'P11' => (
+      'study',
+      ['C03', 'C10', 'C17', 'C18', 'C22', 'C24', 'C28', 'C31'],
+      <String>[],
+    ),
+    'P12' => ('study', ['C30'], ['lantern']),
+    'P13' => ('seventh_floor', ['C12', 'C31', 'C33'], <String>[]),
+    _ => ('seventh_floor', nameClues, ['keepers_pen']),
   };
+  final number = int.parse(puzzle.substring(1));
   return FakeSaveRepository(
-    '{"schemaVersion":3,"state":{"room":"$room","items":["invitation"],'
-    '"clues":[$clues],"flags":[],"links":[],"readClues":[],"puzzles":{'
-    '"P01":{"board":[1],"hintsRead":0}$solved},"hasEntered":true}}',
+    savedStory(
+      room: room,
+      clues: ['C01', ...clues],
+      items: ['invitation', ...items],
+      decisions: const {'leaf': 'kept'},
+      solved: [
+        for (var i = 1; i < number; i++) 'P${'$i'.padLeft(2, '0')}',
+      ],
+    ),
   );
 }
 
-const _objects = {'P02': 'clock', 'P03': 'desks', 'P04': 'lectern'};
+const _objects = {
+  'P02': 'clock',
+  'P03': 'desks',
+  'P04': 'lectern',
+  'P05': 'cabinet',
+  'P06': 'valves',
+  'P07': 'bottles',
+  'P08': 'sorting_table',
+  'P09': 'sewing_frame',
+  'P10': 'ferry',
+  'P11': 'evidence_board',
+  'P12': 'seventh_floor',
+  'P13': 'leaning_shelf',
+  'P14': 'register',
+};
 
 RoomStage _stage(WidgetTester tester) =>
     tester.widget<RoomStage>(find.byType(RoomStage));
@@ -62,6 +96,26 @@ Future<void> _press(WidgetTester tester, String tooltip) async {
 Future<void> _touchLamp(WidgetTester tester, int number) async {
   await tester.tap(find.byKey(ValueKey('lamp $number')));
   await tester.pumpAndSettle();
+}
+
+/// Touches each of the things with these keys, in order.
+Future<void> _touchAll(WidgetTester tester, List<String> keys) async {
+  for (final key in keys) {
+    final thing = find.byKey(ValueKey(key));
+    await tester.ensureVisible(thing);
+    await tester.pumpAndSettle();
+    await tester.tap(thing);
+    await tester.pumpAndSettle();
+  }
+}
+
+/// Checks that [puzzle] is solved and has its last word, and closes it.
+Future<void> _finish(WidgetTester tester, String puzzle, String word) async {
+  expect(_stage(tester).state.isSolved(puzzle), isTrue);
+  expect(find.textContaining(word), findsWidgets);
+  await tapText(tester, 'Step back');
+  expect(find.byType(PuzzlePanel), findsNothing);
+  expect(tester.takeException(), isNull);
 }
 
 void main() {
@@ -150,6 +204,151 @@ void main() {
     expect(find.textContaining('hold still'), findsOneWidget);
     expect(find.textContaining('In your journal'), findsOneWidget);
     expect(_stage(tester).state.clues, contains('C13'));
+  });
+
+  testWidgets('P05: the drawer is dialled', (tester) async {
+    await _open(tester, 'P05');
+    await tapText(tester, 'Pull the drawer');
+    expect(find.textContaining('The drawer is locked'), findsOneWidget);
+    for (final (dial, turns) in const [(1, 6), (2, 5), (3, 2)]) {
+      for (var i = 0; i < turns; i++) {
+        await _press(tester, 'Dial $dial up');
+      }
+    }
+    await tapText(tester, 'Pull the drawer');
+    expect(
+      find.text('In your satchel: A request capsule'),
+      findsOneWidget,
+    );
+    await _finish(tester, 'P05', 'Status: overdue');
+  });
+
+  testWidgets('P06: the capsule is routed', (tester) async {
+    await _open(tester, 'P06');
+    await tapText(tester, 'Send the capsule');
+    expect(find.textContaining('Ink wet'), findsOneWidget);
+    await _touchAll(tester, ['valve 1', 'valve 4']);
+    await tapText(tester, 'Send the capsule');
+    await _finish(tester, 'P06', 'thumps under the stamp');
+    await _touch(tester, 'bindery');
+    expect(find.text('The Bindery'), findsOneWidget);
+  });
+
+  testWidgets('P07: the inks are tested and named', (tester) async {
+    await _open(tester, 'P07');
+    await _touchAll(tester, ['test 0']);
+    expect(find.text('reddens'), findsOneWidget);
+    await tapText(tester, 'Compare with the chart');
+    expect(find.textContaining('without a name'), findsOneWidget);
+    for (final (name, touches) in const [
+      ('name 15', 3),
+      ('name 16', 4),
+      ('name 17', 1),
+      ('name 18', 2),
+      ('name 19', 1),
+    ]) {
+      await _touchAll(tester, List.filled(touches, name));
+    }
+    await tapText(tester, 'Compare with the chart');
+    await _finish(tester, 'P07', "That's a person's ink");
+  });
+
+  testWidgets('P08: the strips change places', (tester) async {
+    await _open(tester, 'P08');
+    await _touchAll(tester, [
+      ...['strip 3', 'strip 1'],
+      ...['strip 5', 'strip 2'],
+      ...['strip 0', 'strip 4'],
+    ]);
+    await _finish(tester, 'P08', 'let nobody see it');
+  });
+
+  testWidgets('P09: the thread is pulled, and can be taken back', (
+    tester,
+  ) async {
+    await _open(tester, 'P09');
+    await _touchAll(tester, ['hole C']);
+    expect(find.textContaining('have a knot'), findsOneWidget);
+    await _touchAll(tester, ['hole A', 'hole C']);
+    await tapText(tester, 'Take back a stitch');
+    expect(find.text('The thread so far: A'), findsOneWidget);
+    await _touchAll(tester, [
+      for (final hole in 'BCDEFACEB'.split('')) 'hole $hole',
+    ]);
+    expect(find.text('In your satchel: The Study key'), findsOneWidget);
+    await _finish(tester, 'P09', 'steady hands');
+  });
+
+  testWidgets('P10: the passengers are seated', (tester) async {
+    await _open(tester, 'P10');
+    await _touchAll(tester, [
+      for (final (who, seat) in const [
+        (1, 1),
+        (2, 2),
+        (3, 3),
+        (4, 4),
+        (5, 6),
+        (6, 7),
+      ]) ...['passenger $who', 'seat $seat'],
+    ]);
+    await _finish(tester, 'P10', 'The name on it is Rowan Vale');
+  });
+
+  testWidgets('P11: the evidence is pinned, and Nerys comes', (tester) async {
+    await _open(tester, 'P11');
+    // Only what has been found can be pinned.
+    expect(find.byKey(const ValueKey('evidence C04')), findsNothing);
+    await _touchAll(tester, ['statement 3', 'evidence C22']);
+    expect(find.textContaining('agrees with him there'), findsOneWidget);
+    await _touchAll(tester, [
+      ...['statement 1', 'evidence C03'],
+      ...['statement 2', 'evidence C22'],
+      ...['statement 5', 'evidence C17'],
+    ]);
+    await _finish(tester, 'P11', 'a floorboard creaks');
+    expect(find.byType(DialoguePanel), findsOneWidget);
+    expect(find.textContaining('at the door of the Study'), findsOneWidget);
+  });
+
+  testWidgets('P12: the stair is climbed downwards', (tester) async {
+    await _open(tester, 'P12');
+    await tapText(tester, 'Down');
+    await tapText(tester, 'Up');
+    expect(find.textContaining('Every lamp goes out'), findsOneWidget);
+    expect(
+      find.text('The sketch: 2 up to 5; 5 down to 2.'),
+      findsOneWidget,
+    );
+    for (final way in const ['Up', 'Up', 'Down', 'Up', 'Down', 'Down']) {
+      await tapText(tester, way);
+    }
+    await _finish(tester, 'P12', 'has a seven on it');
+    await _touch(tester, 'seventh_floor');
+    expect(find.text('The Seventh Floor'), findsOneWidget);
+  });
+
+  testWidgets('P13: the shelf is balanced', (tester) async {
+    await _open(tester, 'P13');
+    expect(find.text('Left pulls 42. Right pulls 23.'), findsOneWidget);
+    await _touchAll(tester, ['book 1']);
+    expect(find.text('Three to a side.'), findsOneWidget);
+    await _touchAll(tester, ['book 3', 'book 4', 'book 6']);
+    expect(find.text("In your satchel: The Keeper's pen"), findsOneWidget);
+    await _finish(tester, 'P13', 'The six stop leaning');
+  });
+
+  testWidgets('P14: the name is laid out, and the end begins', (tester) async {
+    await _open(tester, 'P14');
+    await _touchAll(tester, ['fragment 3', 'cell 1']);
+    expect(find.textContaining('Two letters cannot'), findsOneWidget);
+    await _touchAll(tester, [
+      ...['fragment 1', 'cell 1'],
+      ...['fragment 2', 'cell 3'],
+      ...['fragment 3', 'cell 9'],
+      ...['fragment 4', 'cell 13'],
+    ]);
+    await _finish(tester, 'P14', 'MATTHIAS BRANDRETH');
+    expect(find.byType(DialoguePanel), findsOneWidget);
   });
 
   testWidgets('hints open in the journal, one at a time', (tester) async {

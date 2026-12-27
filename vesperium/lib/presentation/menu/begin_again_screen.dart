@@ -11,6 +11,7 @@ class BeginAgainScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final game = GameScope.of(context);
     return LibraryPage(
       title: 'Begin again?',
       maxWidth: 560,
@@ -18,8 +19,13 @@ class BeginAgainScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'The library will forget this visit: your place, your satchel and '
-            'everything you have learned. This cannot be undone.',
+            game.isLocked
+                ? 'The visit saved by the newer version will be put aside, and '
+                      'you will start from the letter. This game cannot bring '
+                      'it back.'
+                : 'The library will forget this visit: your place, your '
+                      'satchel and everything you have learned. This cannot be '
+                      'undone.',
             style: context.tokens.body,
           ),
           const SizedBox(height: VesperiumSpace.l),
@@ -34,7 +40,7 @@ class BeginAgainScreen extends StatelessWidget {
               GiltButton(
                 label: 'Forget and begin again',
                 onPressed: () {
-                  GameScope.of(context).beginAgain();
+                  game.beginAgain();
                   replaceWithScreen(context, AppScreen.invitation);
                 },
               ),

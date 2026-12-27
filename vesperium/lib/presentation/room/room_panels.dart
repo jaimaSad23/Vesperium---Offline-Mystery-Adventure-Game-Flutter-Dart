@@ -79,7 +79,7 @@ class _FoundItem extends StatelessWidget {
       padding: const EdgeInsets.only(top: VesperiumSpace.s),
       child: Row(
         children: [
-          ItemPicture(id: item.id, size: 48),
+          _Appear(child: ItemPicture(id: item.id, size: 48)),
           const SizedBox(width: VesperiumSpace.s),
           Expanded(
             child: Text(
@@ -106,7 +106,7 @@ class _NotedClue extends StatelessWidget {
       padding: const EdgeInsets.only(top: VesperiumSpace.s),
       child: Row(
         children: [
-          const MenuStar(lit: true),
+          const _Appear(child: MenuStar(lit: true)),
           const SizedBox(width: VesperiumSpace.s),
           Expanded(
             child: Text(
@@ -118,6 +118,26 @@ class _NotedClue extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Lets something new swell into sight.
+class _Appear extends StatelessWidget {
+  const _Appear({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final still = reduceMotionOf(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: still ? 1 : 0.2, end: 1),
+      duration: still ? Duration.zero : VesperiumMotion.notice,
+      curve: Curves.easeOutBack,
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
+      child: child,
     );
   }
 }
@@ -156,12 +176,16 @@ class PausePanel extends StatelessWidget {
     required this.onResume,
     required this.onSettings,
     required this.onLeave,
+    this.isUnsaved = false,
     super.key,
   });
 
   final VoidCallback onResume;
   final VoidCallback onSettings;
   final VoidCallback onLeave;
+
+  /// Whether progress is not being kept.
+  final bool isUnsaved;
 
   @override
   Widget build(BuildContext context) {
@@ -178,6 +202,19 @@ class PausePanel extends StatelessWidget {
                 child: Text('The lamps wait', style: context.tokens.title),
               ),
               const OrnamentDivider(),
+              Padding(
+                padding: const EdgeInsets.only(bottom: VesperiumSpace.xs),
+                child: Text(
+                  isUnsaved
+                      ? 'Your progress is not being saved. The storage of this '
+                            'phone may be full or out of reach.'
+                      : 'Your place is kept. You can leave at any time.',
+                  textAlign: TextAlign.center,
+                  style: context.tokens.note.copyWith(
+                    color: isUnsaved ? VesperiumColors.candlelight : null,
+                  ),
+                ),
+              ),
               MenuButton(label: 'Resume', onPressed: onResume),
               MenuButton(label: 'Settings', onPressed: onSettings),
               MenuButton(label: 'Main menu', onPressed: onLeave),

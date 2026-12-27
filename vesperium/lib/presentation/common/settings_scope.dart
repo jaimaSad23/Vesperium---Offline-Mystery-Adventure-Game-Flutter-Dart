@@ -16,6 +16,11 @@ class SettingsScope extends InheritedNotifier<SettingsController> {
   }
 }
 
+/// True when the player, or the phone, asks for stronger contrast.
+bool highContrastOf(BuildContext context) =>
+    SettingsScope.of(context).value.highContrast ||
+    MediaQuery.highContrastOf(context);
+
 /// True when the player, or the phone, asks for less movement.
 bool reduceMotionOf(BuildContext context) =>
     SettingsScope.of(context).value.reduceMotion ||

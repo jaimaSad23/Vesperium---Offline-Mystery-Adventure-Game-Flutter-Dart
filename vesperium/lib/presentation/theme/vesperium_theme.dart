@@ -3,7 +3,7 @@ import 'package:vesperium/presentation/theme/vesperium_colors.dart';
 import 'package:vesperium/presentation/theme/vesperium_tokens.dart';
 
 /// Dresses the few Material widgets the game uses in the Vesperium style.
-ThemeData buildVesperiumTheme() {
+ThemeData buildVesperiumTheme({bool highContrast = false}) {
   const scheme = ColorScheme.dark(
     primary: VesperiumColors.antiqueGold,
     onPrimary: VesperiumColors.midnight,
@@ -28,7 +28,11 @@ ThemeData buildVesperiumTheme() {
     focusColor: glow,
     hoverColor: glow,
     highlightColor: glow,
-    extensions: const [VesperiumTokens.standard],
+    extensions: [
+      highContrast
+          ? VesperiumTokens.standard.highContrast
+          : VesperiumTokens.standard,
+    ],
     sliderTheme: SliderThemeData(
       trackHeight: 3,
       activeTrackColor: gold,

@@ -56,7 +56,37 @@
         "y": 176,
         "w": 700,
         "h": 500
-      }
+      },
+      "interactions": [
+        {
+          "when": {
+            "puzzle": "P05"
+          },
+          "text": "open"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "clue": "C13"
+              },
+              {
+                "clue": "C14"
+              }
+            ]
+          },
+          "openPuzzle": "P05"
+        },
+        {
+          "when": {
+            "clue": "C13"
+          },
+          "text": "rule"
+        },
+        {
+          "text": "text"
+        }
+      ]
     },
     {
       "id": "valves",
@@ -65,7 +95,24 @@
         "y": 216,
         "w": 216,
         "h": 280
-      }
+      },
+      "interactions": [
+        {
+          "when": {
+            "puzzle": "P06"
+          },
+          "text": "done"
+        },
+        {
+          "when": {
+            "item": "capsule"
+          },
+          "openPuzzle": "P06"
+        },
+        {
+          "text": "text"
+        }
+      ]
     },
     {
       "id": "tube_log",
@@ -74,7 +121,23 @@
         "y": 540,
         "w": 196,
         "h": 140
-      }
+      },
+      "interactions": [
+        {
+          "when": {
+            "puzzle": "P06"
+          },
+          "text": "printed",
+          "effects": [
+            {
+              "addClue": "C17"
+            }
+          ]
+        },
+        {
+          "text": "text"
+        }
+      ]
     },
     {
       "id": "bindery",
@@ -84,7 +147,10 @@
         "w": 138,
         "h": 330
       },
-      "exit": "bindery"
+      "exit": "bindery",
+      "opens": {
+        "puzzle": "P06"
+      }
     }
   ]
 }

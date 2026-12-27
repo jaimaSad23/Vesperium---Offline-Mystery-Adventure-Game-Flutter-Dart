@@ -55,7 +55,7 @@ final class RoomExit extends RoomObject {
     required super.area,
     required this.to,
     this.opens = const Always(),
-    this.closed = '',
+    this.closed = const [],
   });
 
   final RoomId to;
@@ -63,8 +63,8 @@ final class RoomExit extends RoomObject {
   /// What must be true before the door can be used.
   final Condition opens;
 
-  /// What the player finds until then.
-  final String closed;
+  /// What the player finds until then. The first that applies is used.
+  final List<Interaction> closed;
 }
 
 final class Room {
@@ -72,11 +72,16 @@ final class Room {
     required this.id,
     required this.title,
     required Iterable<RoomObject> objects,
-  }) : objects = List.unmodifiable(objects);
+    Iterable<Interaction> arrivals = const [],
+  }) : objects = List.unmodifiable(objects),
+       arrivals = List.unmodifiable(arrivals);
 
   final RoomId id;
   final String title;
   final List<RoomObject> objects;
+
+  /// What may happen on walking in. The first that applies is used.
+  final List<Interaction> arrivals;
 
   Iterable<RoomExit> get exits => objects.whereType<RoomExit>();
 }

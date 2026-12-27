@@ -7,6 +7,7 @@ import 'package:vesperium/presentation/gallery/design_gallery_screen.dart';
 import 'package:vesperium/presentation/invitation/invitation_screen.dart';
 import 'package:vesperium/presentation/menu/begin_again_screen.dart';
 import 'package:vesperium/presentation/menu/main_menu_screen.dart';
+import 'package:vesperium/presentation/navigation/doorway_transition.dart';
 import 'package:vesperium/presentation/room/room_screen.dart';
 import 'package:vesperium/presentation/settings/settings_screen.dart';
 import 'package:vesperium/presentation/theme/vesperium_tokens.dart';
@@ -32,20 +33,23 @@ Widget _build(AppScreen screen) => switch (screen) {
   AppScreen.gallery => const DesignGalleryScreen(),
 };
 
-/// A slow fade while stepping closer, or a very short fade with reduced
-/// motion.
+/// A slow fade while stepping closer, or a door of light into the library.
+/// With reduced motion, a very short fade.
 Route<void> _route(BuildContext context, AppScreen screen) {
   final still = reduceMotionOf(context);
+  final isDoorway = screen == AppScreen.room && !still;
   final duration = still
       ? VesperiumMotion.pageReduced
       : VesperiumMotion.page;
   return PageRouteBuilder<void>(
     settings: RouteSettings(name: screen.name),
-    transitionDuration: duration,
+    transitionDuration: isDoorway ? VesperiumMotion.enter : duration,
     reverseTransitionDuration: duration,
     pageBuilder: (context, animation, secondaryAnimation) => _build(screen),
     transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-        FadeTransition(
+        isDoorway
+        ? DoorwayTransition(opening: animation, child: child)
+        : FadeTransition(
           opacity: animation.drive(CurveTween(curve: Curves.easeInOut)),
           child: ScaleTransition(
             scale: animation.drive(

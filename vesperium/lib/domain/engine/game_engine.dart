@@ -7,6 +7,7 @@ import 'package:vesperium/domain/engine/game_state.dart';
 import 'package:vesperium/domain/puzzles/item_rules.dart';
 import 'package:vesperium/domain/puzzles/puzzle.dart';
 import 'package:vesperium/domain/puzzles/puzzle_rules.dart';
+import 'package:vesperium/domain/story/scene.dart';
 
 /// Something the player does.
 sealed class GameAction {
@@ -15,7 +16,10 @@ sealed class GameAction {
 
 /// Accepts the invitation.
 final class EnterLibrary extends GameAction {
-  const EnterLibrary();
+  const EnterLibrary([this.name = '']);
+
+  /// The name on the letter, as typed.
+  final String name;
 }
 
 /// Looks at an object, or walks through a door, in the current room.
@@ -73,6 +77,22 @@ final class AskHint extends GameAction {
   final String puzzleId;
 }
 
+/// Goes on to the next line of the scene.
+final class AdvanceScene extends GameAction {
+  const AdvanceScene();
+}
+
+/// Gives one of the answers offered in the scene.
+final class ChooseAnswer extends GameAction {
+  const ChooseAnswer(this.choiceId);
+  final String choiceId;
+}
+
+/// Takes back the last decision, to see how else the chapter can end.
+final class ChooseAgain extends GameAction {
+  const ChooseAgain();
+}
+
 /// The result of an action.
 final class Transition {
   const Transition(
@@ -128,8 +148,26 @@ final class GameEngine {
   );
 
   /// Never throws: an action that makes no sense changes nothing.
-  Transition apply(GameState state, GameAction action) => switch (action) {
-    EnterLibrary() => Transition(state.copyWith(hasEntered: true)),
+  Transition apply(GameState state, GameAction action) {
+    // While someone is speaking, nothing else can be done.
+    final isStory = action is AdvanceScene || action is ChooseAnswer;
+    return (state.scene != null) == isStory
+        ? _apply(state, action)
+        : _refuse(state);
+  }
+
+  /// What is being said in [state], if a scene is being played.
+  SceneMoment? momentIn(GameState state) {
+    final place = state.scene;
+    if (place == null) return null;
+    final scene = content.scenes[place.scene]!;
+    return SceneMoment(scene, scene.parts[place.part]!, place.line, state);
+  }
+
+  Transition _apply(GameState state, GameAction action) => switch (action) {
+    EnterLibrary(:final name) => Transition(
+      state.copyWith(hasEntered: true, player: GameState.signed(name)),
+    ),
     Touch(:final objectId) => _touch(state, objectId),
     InspectItem(:final itemId) => _inspect(state, itemId),
     UseItemOnObject(:final itemId, :final objectId) =>
@@ -164,7 +202,93 @@ final class GameEngine {
           ? progress.copyWith(hintsRead: progress.hintsRead + 1)
           : progress,
     ),
+    AdvanceScene() => _advance(state, state.scene!),
+    ChooseAnswer(:final choiceId) => _choose(state, state.scene!, choiceId),
+    ChooseAgain() => _chooseAgain(state),
   };
+
+  Transition _advance(GameState state, ScenePlace place) {
+    final part = content.scenes[place.scene]!.parts[place.part]!;
+    final line = part.lineFrom(place.line + 1, state);
+    if (line != null) {
+      return Transition(
+        state.inScene((scene: place.scene, part: place.part, line: line)),
+      );
+    }
+    return part.choices.isEmpty
+        ? _goTo(state, place.scene, part.next)
+        : _refuse(state);
+  }
+
+  Transition _choose(GameState state, ScenePlace place, String choiceId) {
+    final scene = content.scenes[place.scene]!;
+    for (final choice in momentIn(state)!.choices) {
+      if (choice.id != choiceId) continue;
+      final answered = _follow(
+        choice.isOnce
+            ? state.copyWith(flags: {...state.flags, scene.flagFor(choice)})
+            : state,
+        '',
+        choice.effects,
+      );
+      return _goTo(
+        answered.state,
+        place.scene,
+        choice.next,
+        found: answered.found,
+        noted: answered.noted,
+      );
+    }
+    return _refuse(state);
+  }
+
+  /// Begins [part] of a scene, or ends the scene when it is null.
+  Transition _goTo(
+    GameState state,
+    String sceneId,
+    String? part, {
+    List<String> found = const [],
+    List<String> noted = const [],
+    String? text,
+    String? solved,
+  }) {
+    if (part == null) {
+      return Transition(
+        state
+            .copyWith(seenScenes: {...state.seenScenes, sceneId})
+            .inScene(null),
+        found: found,
+        noted: noted,
+      );
+    }
+    final next = content.scenes[sceneId]!.parts[part]!;
+    final begun = _follow(state, '', next.effects);
+    return Transition(
+      begun.state.inScene((
+        scene: sceneId,
+        part: part,
+        line: next.lineFrom(0, begun.state)!,
+      )),
+      text: text,
+      solved: solved,
+      found: [...found, ...begun.found],
+      noted: [...noted, ...begun.noted],
+    );
+  }
+
+  Transition _chooseAgain(GameState state) {
+    if (state.ending == null) return _refuse(state);
+    return _goTo(
+      state.copyWith(
+        decisions: {
+          for (final MapEntry(:key, :value) in state.decisions.entries)
+            if (key != Ending.decision) key: value,
+        },
+      ),
+      Ending.scene,
+      Ending.part,
+    );
+  }
 
   Transition _play(GameState state, String puzzleId, PuzzleMove move) {
     final puzzle = content.puzzles[puzzleId];
@@ -215,10 +339,17 @@ final class GameEngine {
         null => _refuse(state),
         RoomExit(:final to, :final opens, :final closed) =>
           opens.isMet(state)
-              ? Transition(state.copyWith(room: to))
-              : Transition(state, text: closed),
+              ? _arrive(state.copyWith(room: to))
+              : _answer(state, closed),
         ExaminableObject(:final interactions) => _answer(state, interactions),
       };
+
+  Transition _arrive(GameState state) {
+    final event = content.rooms[state.room].arrivals.firstFor(state);
+    return event == null
+        ? Transition(state)
+        : _follow(state, event.text, event.effects);
+  }
 
   Transition _inspect(GameState state, String itemId) {
     final item = content.items[itemId];
@@ -260,6 +391,7 @@ final class GameEngine {
   }) {
     var next = state;
     String? opened;
+    String? scene;
     final found = <String>[];
     final noted = <String>[];
     for (final effect in effects) {
@@ -290,9 +422,30 @@ final class GameEngine {
               isSolved: true,
             ),
           );
+        case PlayScene():
+          scene = id;
+        case Decide(:final option):
+          if (next.decisions.containsKey(id)) continue;
+          next = next.copyWith(
+            decisions: {...next.decisions, id: option},
+            seenEndings: id == Ending.decision
+                ? {...next.seenEndings, option}
+                : null,
+          );
         case SetFlag():
           next = next.copyWith(flags: {...next.flags, id});
       }
+    }
+    if (scene != null) {
+      return _goTo(
+        next,
+        scene,
+        Scene.start,
+        found: found,
+        noted: noted,
+        text: text,
+        solved: solved,
+      );
     }
     return Transition(
       next,

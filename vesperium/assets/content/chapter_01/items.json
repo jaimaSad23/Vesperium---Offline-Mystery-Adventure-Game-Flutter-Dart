@@ -25,6 +25,18 @@
     },
     {
       "id": "blotting_sheet"
+    },
+    {
+      "id": "capsule"
+    },
+    {
+      "id": "study_key"
+    },
+    {
+      "id": "lantern"
+    },
+    {
+      "id": "keepers_pen"
     }
   ],
   "uses": [

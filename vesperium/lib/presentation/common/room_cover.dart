@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:vesperium/presentation/common/settings_scope.dart';
 import 'package:vesperium/presentation/theme/vesperium_colors.dart';
 import 'package:vesperium/presentation/theme/vesperium_tokens.dart';
 
@@ -27,7 +28,9 @@ class RoomCover extends StatelessWidget {
       excludeFromSemantics: true,
       onTap: onTouched,
       child: ColoredBox(
-        color: VesperiumColors.midnight.withValues(alpha: shade),
+        color: VesperiumColors.midnight.withValues(
+          alpha: highContrastOf(context) ? 0.5 + shade / 2 : shade,
+        ),
         child: SafeArea(
           minimum: const EdgeInsets.all(VesperiumSpace.s),
           child: Align(

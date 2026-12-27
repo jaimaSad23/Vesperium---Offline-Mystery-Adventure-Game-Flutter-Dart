@@ -182,7 +182,59 @@
         "w": 130,
         "h": 196
       },
-      "exit": "study"
+      "exit": "study",
+      "opens": {
+        "all": [
+          {
+            "item": "study_key"
+          },
+          {
+            "decided": "leaf"
+          }
+        ]
+      },
+      "closed": [
+        {
+          "when": {
+            "item": "study_key"
+          },
+          "text": "watched"
+        },
+        {
+          "text": "closed"
+        }
+      ]
+    },
+    {
+      "id": "lisle",
+      "hitArea": {
+        "x": 1090,
+        "y": 396,
+        "w": 110,
+        "h": 240
+      },
+      "interactions": [
+        {
+          "playScene": "lisle"
+        }
+      ]
+    }
+  ],
+  "arrivals": [
+    {
+      "when": {
+        "all": [
+          {
+            "item": "study_key"
+          },
+          {
+            "not": {
+              "decided": "leaf"
+            }
+          }
+        ]
+      },
+      "playScene": "leaf"
     }
   ]
 }

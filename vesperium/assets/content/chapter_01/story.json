@@ -1,0 +1,924 @@
+{
+  "characters": [
+    "lisle",
+    "nerys",
+    "matthias"
+  ],
+  "endings": [
+    {
+      "id": "returned"
+    },
+    {
+      "id": "appointment"
+    },
+    {
+      "id": "shared",
+      "opens": {
+        "any": [
+          {
+            "all": [
+              {
+                "decided": "leaf",
+                "as": "kept"
+              },
+              {
+                "clue": "C21"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "decided": "leaf",
+                "as": "given"
+              },
+              {
+                "clue": "C21"
+              },
+              {
+                "clue": "C06"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "lisle",
+      "parts": [
+        {
+          "id": "start",
+          "lines": [
+            {
+              "when": {
+                "not": {
+                  "scene": "lisle"
+                }
+              }
+            },
+            {
+              "speaker": "lisle",
+              "when": {
+                "not": {
+                  "scene": "lisle"
+                }
+              }
+            },
+            {
+              "speaker": "lisle",
+              "when": {
+                "not": {
+                  "scene": "lisle"
+                }
+              }
+            },
+            {
+              "speaker": "lisle",
+              "when": {
+                "not": {
+                  "scene": "lisle"
+                }
+              }
+            },
+            {
+              "speaker": "lisle",
+              "when": {
+                "all": [
+                  {
+                    "scene": "lisle"
+                  },
+                  {
+                    "decided": "leaf",
+                    "as": "given"
+                  }
+                ]
+              }
+            },
+            {
+              "speaker": "lisle",
+              "when": {
+                "all": [
+                  {
+                    "scene": "lisle"
+                  },
+                  {
+                    "decided": "leaf",
+                    "as": "kept"
+                  }
+                ]
+              }
+            },
+            {}
+          ],
+          "effects": [
+            {
+              "addClue": "C10"
+            }
+          ],
+          "next": "hub"
+        },
+        {
+          "id": "hub",
+          "lines": [
+            {
+              "speaker": "lisle"
+            }
+          ],
+          "choices": [
+            {
+              "id": "chosen",
+              "next": "chosen",
+              "once": true
+            },
+            {
+              "id": "seventh",
+              "next": "seventh",
+              "once": true
+            },
+            {
+              "id": "books",
+              "next": "books",
+              "once": true,
+              "when": {
+                "clue": "C12"
+              }
+            },
+            {
+              "id": "page",
+              "next": "page",
+              "once": true,
+              "when": {
+                "clue": "C13"
+              }
+            },
+            {
+              "id": "portrait",
+              "next": "portrait",
+              "once": true,
+              "when": {
+                "clue": "C06"
+              }
+            },
+            {
+              "id": "leave"
+            }
+          ]
+        },
+        {
+          "id": "chosen",
+          "lines": [
+            {
+              "speaker": "lisle"
+            },
+            {},
+            {
+              "speaker": "lisle"
+            }
+          ],
+          "next": "hub"
+        },
+        {
+          "id": "seventh",
+          "lines": [
+            {
+              "speaker": "lisle"
+            },
+            {
+              "speaker": "lisle"
+            }
+          ],
+          "next": "hub"
+        },
+        {
+          "id": "books",
+          "lines": [
+            {
+              "speaker": "lisle"
+            },
+            {
+              "speaker": "lisle"
+            }
+          ],
+          "next": "hub"
+        },
+        {
+          "id": "page",
+          "lines": [
+            {
+              "speaker": "lisle"
+            },
+            {},
+            {
+              "speaker": "lisle"
+            }
+          ],
+          "next": "hub"
+        },
+        {
+          "id": "portrait",
+          "lines": [
+            {
+              "speaker": "lisle"
+            },
+            {
+              "speaker": "lisle"
+            }
+          ],
+          "next": "hub"
+        }
+      ]
+    },
+    {
+      "id": "nerys",
+      "parts": [
+        {
+          "id": "start",
+          "lines": [
+            {
+              "when": {
+                "not": {
+                  "scene": "nerys"
+                }
+              }
+            },
+            {
+              "speaker": "nerys",
+              "when": {
+                "not": {
+                  "scene": "nerys"
+                }
+              }
+            },
+            {
+              "speaker": "nerys",
+              "when": {
+                "not": {
+                  "scene": "nerys"
+                }
+              }
+            },
+            {
+              "speaker": "nerys",
+              "when": {
+                "not": {
+                  "scene": "nerys"
+                }
+              }
+            },
+            {
+              "speaker": "nerys",
+              "when": {
+                "all": [
+                  {
+                    "scene": "nerys"
+                  },
+                  {
+                    "decided": "leaf",
+                    "as": "given"
+                  }
+                ]
+              }
+            },
+            {
+              "speaker": "nerys",
+              "when": {
+                "all": [
+                  {
+                    "scene": "nerys"
+                  },
+                  {
+                    "decided": "leaf",
+                    "as": "kept"
+                  }
+                ]
+              }
+            },
+            {}
+          ],
+          "effects": [
+            {
+              "addClue": "C18"
+            }
+          ],
+          "next": "hub"
+        },
+        {
+          "id": "hub",
+          "lines": [
+            {
+              "speaker": "nerys"
+            }
+          ],
+          "choices": [
+            {
+              "id": "letter",
+              "next": "letter",
+              "once": true
+            },
+            {
+              "id": "called",
+              "next": "called",
+              "once": true
+            },
+            {
+              "id": "registrar",
+              "next": "registrar",
+              "once": true
+            },
+            {
+              "id": "cups",
+              "next": "cups",
+              "once": true,
+              "when": {
+                "clue": "C28"
+              }
+            },
+            {
+              "id": "leaf",
+              "next": "leaf",
+              "once": true,
+              "when": {
+                "clue": "C26"
+              }
+            },
+            {
+              "id": "leave"
+            }
+          ]
+        },
+        {
+          "id": "letter",
+          "lines": [
+            {
+              "speaker": "nerys"
+            },
+            {
+              "speaker": "nerys"
+            }
+          ],
+          "next": "hub"
+        },
+        {
+          "id": "called",
+          "lines": [
+            {
+              "speaker": "nerys"
+            },
+            {},
+            {
+              "speaker": "nerys"
+            }
+          ],
+          "next": "hub"
+        },
+        {
+          "id": "registrar",
+          "lines": [
+            {
+              "speaker": "nerys"
+            },
+            {
+              "speaker": "nerys"
+            }
+          ],
+          "next": "hub"
+        },
+        {
+          "id": "cups",
+          "lines": [
+            {},
+            {
+              "speaker": "nerys"
+            },
+            {
+              "speaker": "nerys"
+            }
+          ],
+          "next": "hub"
+        },
+        {
+          "id": "leaf",
+          "lines": [
+            {
+              "speaker": "nerys"
+            },
+            {
+              "speaker": "nerys"
+            }
+          ],
+          "next": "hub"
+        }
+      ]
+    },
+    {
+      "id": "leaf",
+      "parts": [
+        {
+          "id": "start",
+          "lines": [
+            {},
+            {
+              "speaker": "lisle"
+            },
+            {
+              "speaker": "lisle"
+            },
+            {}
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "lines": [
+            {
+              "speaker": "lisle"
+            }
+          ],
+          "choices": [
+            {
+              "id": "why",
+              "next": "why",
+              "once": true
+            },
+            {
+              "id": "who",
+              "next": "who",
+              "once": true
+            },
+            {
+              "id": "give",
+              "next": "given"
+            },
+            {
+              "id": "keep",
+              "next": "kept"
+            }
+          ]
+        },
+        {
+          "id": "why",
+          "lines": [
+            {
+              "speaker": "lisle"
+            },
+            {
+              "speaker": "lisle"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "who",
+          "lines": [
+            {
+              "speaker": "lisle"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "given",
+          "lines": [
+            {},
+            {
+              "speaker": "lisle"
+            },
+            {
+              "speaker": "lisle"
+            },
+            {}
+          ],
+          "effects": [
+            {
+              "decide": "leaf",
+              "as": "given"
+            },
+            {
+              "addClue": "C25"
+            }
+          ]
+        },
+        {
+          "id": "kept",
+          "lines": [
+            {
+              "speaker": "lisle"
+            },
+            {},
+            {
+              "speaker": "lisle"
+            },
+            {}
+          ],
+          "effects": [
+            {
+              "decide": "leaf",
+              "as": "kept"
+            },
+            {
+              "addClue": "C26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finale",
+      "parts": [
+        {
+          "id": "start",
+          "lines": [
+            {
+              "when": {
+                "not": {
+                  "scene": "finale"
+                }
+              }
+            },
+            {
+              "when": {
+                "not": {
+                  "scene": "finale"
+                }
+              }
+            },
+            {
+              "when": {
+                "not": {
+                  "scene": "finale"
+                }
+              }
+            },
+            {
+              "speaker": "nerys",
+              "when": {
+                "not": {
+                  "scene": "finale"
+                }
+              }
+            },
+            {
+              "when": {
+                "not": {
+                  "scene": "finale"
+                }
+              }
+            },
+            {
+              "speaker": "lisle",
+              "when": {
+                "not": {
+                  "scene": "finale"
+                }
+              }
+            },
+            {}
+          ],
+          "next": "truth"
+        },
+        {
+          "id": "truth",
+          "lines": [
+            {
+              "speaker": "lisle",
+              "when": {
+                "not": {
+                  "scene": "finale"
+                }
+              }
+            },
+            {
+              "speaker": "nerys",
+              "when": {
+                "not": {
+                  "scene": "finale"
+                }
+              }
+            },
+            {
+              "speaker": "lisle",
+              "when": {
+                "all": [
+                  {
+                    "not": {
+                      "scene": "finale"
+                    }
+                  },
+                  {
+                    "decided": "leaf",
+                    "as": "given"
+                  }
+                ]
+              }
+            },
+            {
+              "speaker": "nerys",
+              "when": {
+                "all": [
+                  {
+                    "not": {
+                      "scene": "finale"
+                    }
+                  },
+                  {
+                    "decided": "leaf",
+                    "as": "kept"
+                  }
+                ]
+              }
+            },
+            {
+              "speaker": "lisle",
+              "when": {
+                "not": {
+                  "scene": "finale"
+                }
+              }
+            },
+            {
+              "speaker": "nerys",
+              "when": {
+                "not": {
+                  "scene": "finale"
+                }
+              }
+            },
+            {}
+          ],
+          "next": "choice"
+        },
+        {
+          "id": "choice",
+          "lines": [
+            {}
+          ],
+          "choices": [
+            {
+              "id": "write_his",
+              "ending": "returned",
+              "next": "returned"
+            },
+            {
+              "id": "keep_mine",
+              "ending": "appointment",
+              "next": "appointment"
+            },
+            {
+              "id": "write_both",
+              "ending": "shared",
+              "next": "shared"
+            },
+            {
+              "id": "wait"
+            }
+          ]
+        },
+        {
+          "id": "returned",
+          "lines": [
+            {},
+            {},
+            {
+              "speaker": "matthias"
+            },
+            {},
+            {
+              "speaker": "matthias"
+            },
+            {
+              "speaker": "lisle",
+              "when": {
+                "decided": "leaf",
+                "as": "given"
+              }
+            },
+            {
+              "speaker": "nerys",
+              "when": {
+                "decided": "leaf",
+                "as": "given"
+              }
+            },
+            {
+              "speaker": "nerys",
+              "when": {
+                "decided": "leaf",
+                "as": "kept"
+              }
+            },
+            {
+              "speaker": "lisle",
+              "when": {
+                "decided": "leaf",
+                "as": "kept"
+              }
+            }
+          ],
+          "next": "bell"
+        },
+        {
+          "id": "appointment",
+          "lines": [
+            {},
+            {},
+            {},
+            {
+              "speaker": "matthias"
+            },
+            {
+              "speaker": "lisle",
+              "when": {
+                "decided": "leaf",
+                "as": "given"
+              }
+            },
+            {
+              "when": {
+                "decided": "leaf",
+                "as": "given"
+              }
+            },
+            {
+              "speaker": "nerys",
+              "when": {
+                "decided": "leaf",
+                "as": "kept"
+              }
+            },
+            {
+              "speaker": "lisle",
+              "when": {
+                "decided": "leaf",
+                "as": "kept"
+              }
+            }
+          ],
+          "next": "bell"
+        },
+        {
+          "id": "shared",
+          "lines": [
+            {},
+            {
+              "speaker": "lisle",
+              "when": {
+                "all": [
+                  {
+                    "decided": "leaf",
+                    "as": "given"
+                  }
+                ]
+              }
+            },
+            {
+              "when": {
+                "decided": "leaf",
+                "as": "given"
+              }
+            },
+            {
+              "speaker": "nerys",
+              "when": {
+                "decided": "leaf",
+                "as": "kept"
+              }
+            },
+            {},
+            {},
+            {
+              "speaker": "matthias"
+            },
+            {
+              "speaker": "nerys",
+              "when": {
+                "decided": "leaf",
+                "as": "given"
+              }
+            },
+            {
+              "speaker": "lisle",
+              "when": {
+                "decided": "leaf",
+                "as": "kept"
+              }
+            }
+          ],
+          "next": "bell"
+        },
+        {
+          "id": "bell",
+          "lines": [
+            {},
+            {},
+            {
+              "when": {
+                "decided": "name",
+                "as": "returned"
+              }
+            },
+            {
+              "when": {
+                "decided": "name",
+                "as": "appointment"
+              }
+            },
+            {
+              "when": {
+                "decided": "name",
+                "as": "shared"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "truth",
+      "parts": [
+        {
+          "id": "start",
+          "lines": [
+            {},
+            {
+              "speaker": "nerys"
+            },
+            {
+              "speaker": "nerys"
+            }
+          ],
+          "next": "told"
+        },
+        {
+          "id": "told",
+          "lines": [
+            {
+              "speaker": "nerys"
+            },
+            {
+              "speaker": "nerys"
+            },
+            {},
+            {
+              "speaker": "nerys"
+            },
+            {
+              "speaker": "nerys"
+            },
+            {
+              "speaker": "nerys"
+            }
+          ],
+          "choices": [
+            {
+              "id": "fault",
+              "next": "fault"
+            },
+            {
+              "id": "because",
+              "next": "because"
+            }
+          ],
+          "effects": [
+            {
+              "addClue": "C32"
+            }
+          ]
+        },
+        {
+          "id": "fault",
+          "lines": [
+            {
+              "speaker": "nerys"
+            }
+          ],
+          "next": "lantern"
+        },
+        {
+          "id": "because",
+          "lines": [
+            {
+              "speaker": "nerys"
+            }
+          ],
+          "next": "lantern"
+        },
+        {
+          "id": "lantern",
+          "lines": [
+            {
+              "speaker": "nerys"
+            },
+            {}
+          ],
+          "effects": [
+            {
+              "addItem": "lantern"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

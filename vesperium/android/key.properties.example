@@ -1,0 +1,7 @@
+# Copy this file to key.properties, in this folder, and fill it in.
+# Never commit or share key.properties or the .jks file.
+# On Windows write every backslash twice.
+storeFile=E:\\Keys\\vesperium-upload.jks
+keyAlias=upload
+storePassword=
+keyPassword=

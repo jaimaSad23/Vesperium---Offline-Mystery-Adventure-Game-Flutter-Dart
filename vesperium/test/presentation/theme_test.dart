@@ -23,6 +23,33 @@ void main() {
     }
   });
 
+  test('high contrast text is always easier to read', () {
+    const usual = VesperiumTokens.standard;
+    final strong = usual.highContrast;
+    for (final (before, after) in [
+      (usual.display, strong.display),
+      (usual.title, strong.title),
+      (usual.menu, strong.menu),
+      (usual.heading, strong.heading),
+      (usual.body, strong.body),
+      (usual.note, strong.note),
+    ]) {
+      final contrast = _contrast(after.color!, VesperiumColors.midnight);
+      expect(contrast, greaterThanOrEqualTo(7));
+      expect(
+        contrast,
+        greaterThan(_contrast(before.color!, VesperiumColors.midnight)),
+      );
+      expect(after.fontSize, before.fontSize);
+    }
+    // A letter lies on paper, where dark ink already reads best.
+    expect(strong.letter, usual.letter);
+    expect(
+      buildVesperiumTheme(highContrast: true).extension<VesperiumTokens>()!.note,
+      strong.note,
+    );
+  });
+
   test('the theme carries the text styles', () {
     final tokens = buildVesperiumTheme().extension<VesperiumTokens>();
     expect(tokens, isNotNull);

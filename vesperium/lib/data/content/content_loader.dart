@@ -10,11 +10,22 @@ import 'package:vesperium/domain/content/room_map.dart';
 import 'package:vesperium/domain/engine/condition.dart';
 import 'package:vesperium/domain/engine/effect.dart';
 import 'package:vesperium/domain/puzzles/clock_rules.dart';
+import 'package:vesperium/domain/puzzles/dial_code_rules.dart';
+import 'package:vesperium/domain/puzzles/ink_test_rules.dart';
 import 'package:vesperium/domain/puzzles/item_rules.dart';
 import 'package:vesperium/domain/puzzles/linked_lamps_rules.dart';
+import 'package:vesperium/domain/puzzles/name_fragment_rules.dart';
 import 'package:vesperium/domain/puzzles/page_diff_rules.dart';
 import 'package:vesperium/domain/puzzles/puzzle.dart';
 import 'package:vesperium/domain/puzzles/puzzle_rules.dart';
+import 'package:vesperium/domain/puzzles/seating_rules.dart';
+import 'package:vesperium/domain/puzzles/shelf_balance_rules.dart';
+import 'package:vesperium/domain/puzzles/stair_route_rules.dart';
+import 'package:vesperium/domain/puzzles/stitch_path_rules.dart';
+import 'package:vesperium/domain/puzzles/strip_order_rules.dart';
+import 'package:vesperium/domain/puzzles/testimony_rules.dart';
+import 'package:vesperium/domain/puzzles/tube_routing_rules.dart';
+import 'package:vesperium/domain/story/scene.dart';
 
 /// Content that does not match its expected shape. Names the file and key.
 final class ContentException implements Exception {
@@ -36,6 +47,7 @@ final class ContentLoader {
   static const String _itemsFile = '$_folder/items.json';
   static const String _journalFile = '$_folder/journal.json';
   static const String _puzzlesFile = '$_folder/puzzles.json';
+  static const String _storyFile = '$_folder/story.json';
 
   /// Reads one file as text: from the app's assets, or from disk in tests.
   final Future<String> Function(String path) _read;
@@ -55,6 +67,17 @@ final class ContentLoader {
       'puzzles',
       _puzzlesFile,
     );
+    final story = await _readObject(_storyFile);
+    List<Object?> told(String key) =>
+        _value<List<Object?>>(story, key, _storyFile);
+    final cast = {
+      for (final id in told('characters').cast<String>())
+        id: Character(id: id, name: text('character.$id')),
+    };
+    final endings = [
+      for (final entry in told('endings'))
+        _ending(_object(entry, _storyFile), text),
+    ];
     final json = await _readObject(_itemsFile);
     List<Object?> list(String key) =>
         _value<List<Object?>>(json, key, _itemsFile);
@@ -62,6 +85,11 @@ final class ContentLoader {
       rooms: RoomMap(rooms),
       journal: _journal(await _readObject(_journalFile), text),
       puzzles: puzzles.map((entry) => _puzzle(entry, text)).toList(),
+      scenes: [
+        for (final entry in told('scenes'))
+          _scene(_object(entry, _storyFile), cast, endings, text),
+      ],
+      endings: endings,
       items: list('items').map((entry) => _item(entry, text)).toList(),
       uses: list('uses').map((entry) => _use(entry, text)).toList(),
       startItems: list('startItems').cast<String>().toList(),
@@ -106,7 +134,9 @@ final class ContentLoader {
         area: area,
         to: to,
         opens: _condition(entry['opens'], file),
-        closed: text('$key.closed'),
+        closed: entry.containsKey('closed')
+            ? _interactions(entry, 'closed', key, file, text)
+            : [Interaction(text: text('$key.closed'))],
       );
     }
 
@@ -114,6 +144,9 @@ final class ContentLoader {
       id: id,
       title: text('${id.key}.title'),
       objects: _value<List<Object?>>(json, 'objects', file).map(object),
+      arrivals: json.containsKey('arrivals')
+          ? _interactions(json, 'arrivals', '${id.key}.arrival', file, text)
+          : const [],
     );
   }
 
@@ -189,6 +222,81 @@ final class ContentLoader {
     );
   }
 
+  Ending _ending(Map<String, Object?> json, String Function(String) text) {
+    final id = _value<String>(json, 'id', _storyFile);
+    return Ending(
+      id: id,
+      title: text('ending.$id.title'),
+      closing: text('ending.$id.closing'),
+      opens: json.containsKey('opens')
+          ? _condition(json['opens'], _storyFile)
+          : const Always(),
+    );
+  }
+
+  Scene _scene(
+    Map<String, Object?> json,
+    Map<String, Character> cast,
+    List<Ending> endings,
+    String Function(String key) text,
+  ) {
+    const file = _storyFile;
+    final id = _value<String>(json, 'id', file);
+    Condition when(Map<String, Object?> from) =>
+        from.containsKey('when') ? _condition(from['when'], file) : const Always();
+    Iterable<Map<String, Object?>> entries(
+      Map<String, Object?> from,
+      String key,
+    ) => (_value<List<Object?>?>(from, key, file) ?? const []).map(
+      (it) => _object(it, file),
+    );
+
+    SceneChoice choice(Map<String, Object?> entry) {
+      final name = _value<String>(entry, 'id', file);
+      // An answer that brings an ending is offered when the ending is.
+      final ending = _value<String?>(entry, 'ending', file);
+      final opens = endings.where((it) => it.id == ending).firstOrNull?.opens;
+      return SceneChoice(
+        id: name,
+        text: text('scene.$id.answer.$name'),
+        next: _value<String?>(entry, 'next', file),
+        when: opens ?? when(entry),
+        isOnce: _value<bool?>(entry, 'once', file) ?? false,
+        effects: [
+          ..._effects(entry, file),
+          if (ending != null) Decide(Ending.decision, ending),
+        ],
+      );
+    }
+
+    ScenePart part(Map<String, Object?> entry) {
+      final name = _value<String>(entry, 'id', file);
+      final lines = <SceneLine>[];
+      for (final line in entries(entry, 'lines')) {
+        final speaker = _value<String?>(line, 'speaker', file);
+        if (speaker != null && !cast.containsKey(speaker)) {
+          throw ContentException(file, '"$speaker" is not a character');
+        }
+        lines.add(
+          SceneLine(
+            speaker: cast[speaker],
+            text: text('scene.$id.$name.${lines.length + 1}'),
+            when: when(line),
+          ),
+        );
+      }
+      return ScenePart(
+        id: name,
+        lines: lines,
+        choices: entries(entry, 'choices').map(choice).toList(),
+        effects: _effects(entry, file),
+        next: _value<String?>(entry, 'next', file),
+      );
+    }
+
+    return Scene(id: id, parts: entries(json, 'parts').map(part).toList());
+  }
+
   Puzzle _puzzle(Object? value, String Function(String key) text) {
     const file = _puzzlesFile;
     final entry = _object(value, file);
@@ -211,6 +319,10 @@ final class ContentLoader {
         for (var i = 1; i <= Puzzle.hintCount; i++) text('$key.hint$i'),
       ],
       replies: {for (final it in rules.replies) it: text('$key.$it')},
+      details: [
+        for (var i = 1; i <= (_value<int?>(entry, 'details', file) ?? 0); i++)
+          text('$key.detail$i'),
+      ],
       effects: _effects(entry, file),
       isOpenAtStart: _value<bool?>(entry, 'isOpenAtStart', file) ?? false,
     );
@@ -248,6 +360,44 @@ final class ContentLoader {
         return PageDiffRules(
           copy: [for (var i = 1; i <= count; i++) text('$key.copy$i')],
           page: [for (var i = 1; i <= count; i++) text('$key.page$i')],
+        );
+      case 'dial_code':
+        return DialCodeRules(_value<String>(entry, 'word', file));
+      case 'tube_routing':
+        return const TubeRoutingRules();
+      case 'ink_test':
+        return InkTestRules(numbers('inks'));
+      case 'strip_order':
+        return StripOrderRules(
+          start: numbers('start'),
+          answer: numbers('answer'),
+          nicks: numbers('nicks'),
+        );
+      case 'stitch_path':
+        return StitchPathRules(
+          holes: _value<int>(entry, 'holes', file),
+          stitches: numbers('stitches'),
+          knots: numbers('knots'),
+        );
+      case 'seating':
+        return SeatingRules(numbers('answer'));
+      case 'testimony':
+        return TestimonyRules(
+          evidence: _value<List<Object?>>(entry, 'evidence', file).cast(),
+          disproof: [
+            for (final it in _value<List<Object?>>(entry, 'disproof', file))
+              (it! as List<Object?>).cast<String>(),
+          ],
+        );
+      case 'stair_route':
+        return const StairRouteRules();
+      case 'shelf_balance':
+        return ShelfBalanceRules(numbers('weights'));
+      case 'name_fragments':
+        return NameFragmentRules(
+          first: _value<String>(entry, 'first', file),
+          last: _value<String>(entry, 'last', file),
+          fragments: _value<List<Object?>>(entry, 'fragments', file).cast(),
         );
       default:
         throw ContentException(file, 'unknown kind of puzzle "$kind"');
@@ -305,16 +455,20 @@ final class ContentLoader {
     String Function(String key) text,
   ) {
     final puzzle = _value<String?>(json, 'openPuzzle', file);
+    final scene = _value<String?>(json, 'playScene', file);
     return Interaction(
-      text: puzzle == null
-          ? text('$key.${_value<String>(json, 'text', file)}')
-          : text('puzzle.$puzzle.objective'),
+      text: puzzle != null
+          ? text('puzzle.$puzzle.objective')
+          : scene != null
+          ? ''
+          : text('$key.${_value<String>(json, 'text', file)}'),
       when: json.containsKey('when')
           ? _condition(json['when'], file)
           : const Always(),
       effects: [
         ..._effects(json, file),
         if (puzzle != null) OpenPuzzle(puzzle),
+        if (scene != null) PlayScene(scene),
       ],
     );
   }
@@ -331,6 +485,12 @@ final class ContentLoader {
     {'flag': final String id} => HasFlag(id),
     {'link': final String id} => HasLink(id),
     {'puzzle': final String id} => HasSolved(id),
+    {'scene': final String id} => HasSeen(id),
+    {'decided': final String id, 'as': final String option} => HasDecided(
+      id,
+      option,
+    ),
+    {'decided': final String id} => HasDecided(id),
     {'not': final Object inner} => Not(_condition(inner, file)),
     {'all': final List<Object?> inner} => AllOf([
       for (final value in inner) _condition(value, file),
@@ -346,6 +506,11 @@ final class ContentLoader {
     {'addClue': final String id} => AddClue(id),
     {'setFlag': final String id} => SetFlag(id),
     {'solvePuzzle': final String id} => SolvePuzzle(id),
+    {'playScene': final String id} => PlayScene(id),
+    {'decide': final String id, 'as': final String option} => Decide(
+      id,
+      option,
+    ),
     _ => throw ContentException(file, 'unknown effect $json'),
   };
 

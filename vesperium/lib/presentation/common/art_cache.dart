@@ -32,6 +32,8 @@ class ArtCache {
       _images[name] = ready;
       return;
     }
+    // Let the screen move once between two large pictures.
+    await WidgetsBinding.instance.endOfFrame;
     try {
       _images[name] = await _render(paint);
     } on Object catch (error) {

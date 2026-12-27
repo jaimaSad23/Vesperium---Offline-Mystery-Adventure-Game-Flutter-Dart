@@ -6,6 +6,7 @@ import 'package:vesperium/domain/content/interaction.dart';
 import 'package:vesperium/domain/content/room.dart';
 import 'package:vesperium/domain/content/room_id.dart';
 import 'package:vesperium/domain/content/room_map.dart';
+import 'package:vesperium/domain/engine/effect.dart';
 
 import '../helpers/app_harness.dart';
 
@@ -35,6 +36,8 @@ void main() {
         expect(object.label.trim(), isNotEmpty);
         if (object is ExaminableObject) {
           for (final interaction in object.interactions) {
+            // A scene has its own words.
+            if (interaction.effects.any((it) => it is PlayScene)) continue;
             expect(
               interaction.text.length,
               greaterThan(20),

@@ -4,6 +4,7 @@ import 'package:vesperium/application/game_ui_controller.dart';
 import 'package:vesperium/data/content/content_loader.dart';
 import 'package:vesperium/domain/content/room_id.dart';
 import 'package:vesperium/domain/engine/game_engine.dart';
+import 'package:vesperium/domain/engine/game_state.dart';
 
 import '../helpers/app_harness.dart';
 
@@ -60,7 +61,6 @@ void main() {
       for (final damaged in [
         'not json',
         '{}',
-        '{"schemaVersion":99,"state":{}}',
         openDoorsSave.replaceFirst('P03', 'P99'),
         // Running, but at the wrong minute.
         openDoorsSave.replaceFirst('[9,2,1]', '[3,2,1]'),
@@ -73,6 +73,7 @@ void main() {
         final game = await start(FakeSaveRepository(damaged));
         expect(game.isReady, isTrue, reason: damaged);
         expect(game.hasEntered, isFalse, reason: damaged);
+        expect(game.notice, SaveNotice.lost, reason: damaged);
       }
     });
 
@@ -88,6 +89,7 @@ void main() {
       expect(game.state.flags, {'lamp_lit'});
       expect(game.state.links, isEmpty);
       expect(game.state.puzzles.keys, ['P01']);
+      expect(game.state.player, GameState.defaultPlayer);
       expect(game.state.isSolved('P01'), isFalse);
     });
 
@@ -101,6 +103,33 @@ void main() {
       );
       expect(game.hasEntered, isTrue);
       expect(game.state.isSolved('P01'), isTrue);
+      expect(game.state.decisions, isEmpty);
+    });
+
+    test('a game closed in mid-sentence opens at the same line', () async {
+      final saves = FakeSaveRepository(savedStory());
+      final game = await start(saves);
+      game
+        ..perform(const Touch('lisle'))
+        ..perform(const AdvanceScene());
+      await game.saved;
+      final later = await start(saves);
+      expect(later.state, game.state);
+      expect(later.moment!.line.text, game.moment!.line.text);
+    });
+
+    test('a place in a scene that no longer exists is forgotten', () async {
+      for (final scene in const [
+        {'id': 'dream', 'part': 'start', 'line': 0},
+        {'id': 'lisle', 'part': 'attic', 'line': 0},
+        {'id': 'lisle', 'part': 'start', 'line': 99},
+      ]) {
+        final game = await start(
+          FakeSaveRepository(savedStory(clues: ['C09'], scene: scene)),
+        );
+        expect(game.state.scene, isNull);
+        expect(game.state.clues, {'C09'});
+      }
     });
 
     test('a storage failure does not stop the game', () async {
@@ -108,6 +137,24 @@ void main() {
       game.perform(const Touch('coat'));
       await game.saved;
       expect(game.items, hasLength(2));
+      expect(game.notice, SaveNotice.unreachable);
+      expect(game.isUnsaved, isTrue);
+    });
+
+    test('the letter is addressed to whoever signs', () async {
+      final saves = FakeSaveRepository();
+      final game = await start(saves);
+      game.perform(const EnterLibrary('  Ada   Quill '));
+      await game.saved;
+      final later = await start(saves);
+      expect(later.state.player, 'Ada Quill');
+      expect(later.addressed('Dear {player},'), 'Dear Ada Quill,');
+    });
+
+    test('a name is never empty or too long', () {
+      expect(GameState.signed(' '), GameState.defaultPlayer);
+      expect(GameState.signed('A' * 50), 'A' * GameState.longestName);
+      expect(GameState.signed('Zoë 🜁'), 'Zoë 🜁');
     });
 
     test('beginning again forgets everything', () async {

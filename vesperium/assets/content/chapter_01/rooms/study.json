@@ -56,7 +56,46 @@
         "y": 150,
         "w": 430,
         "h": 250
-      }
+      },
+      "interactions": [
+        {
+          "when": {
+            "puzzle": "P11"
+          },
+          "text": "pinned"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "clue": "C03"
+              },
+              {
+                "clue": "C10"
+              },
+              {
+                "clue": "C18"
+              },
+              {
+                "clue": "C22"
+              },
+              {
+                "clue": "C24"
+              },
+              {
+                "clue": "C28"
+              },
+              {
+                "clue": "C31"
+              }
+            ]
+          },
+          "openPuzzle": "P11"
+        },
+        {
+          "text": "text"
+        }
+      ]
     },
     {
       "id": "drafts",
@@ -103,7 +142,31 @@
         "y": 410,
         "w": 270,
         "h": 210
-      }
+      },
+      "interactions": [
+        {
+          "when": {
+            "puzzle": "P10"
+          },
+          "text": "known"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "clue": "C12"
+              },
+              {
+                "clue": "C23"
+              }
+            ]
+          },
+          "openPuzzle": "P10"
+        },
+        {
+          "text": "text"
+        }
+      ]
     },
     {
       "id": "seventh_floor",
@@ -113,7 +176,34 @@
         "w": 156,
         "h": 390
       },
-      "exit": "seventh_floor"
+      "exit": "seventh_floor",
+      "opens": {
+        "puzzle": "P12"
+      },
+      "closed": [
+        {
+          "when": {
+            "all": [
+              {
+                "item": "lantern"
+              },
+              {
+                "clue": "C30"
+              }
+            ]
+          },
+          "openPuzzle": "P12"
+        },
+        {
+          "when": {
+            "item": "lantern"
+          },
+          "text": "sketch"
+        },
+        {
+          "text": "closed"
+        }
+      ]
     }
   ]
 }

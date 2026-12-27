@@ -7,6 +7,7 @@ import 'package:vesperium/domain/engine/game_state.dart';
 import 'package:vesperium/domain/journal/journal.dart';
 
 import '../../helpers/app_harness.dart';
+import '../../helpers/story_player.dart';
 
 void main() {
   late GameContent content;
@@ -141,7 +142,7 @@ void main() {
       state = state.copyWith(room: room.id);
       for (final object in room.objects) {
         final result = engine.apply(state, Touch(object.id));
-        state = result.state.copyWith(room: room.id);
+        state = endScene(engine, result.state).copyWith(room: room.id);
       }
     }
     for (final it in content.journal.connections) {

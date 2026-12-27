@@ -4,11 +4,13 @@ import 'package:vesperium/domain/content/journal_content.dart';
 import 'package:vesperium/domain/engine/game_engine.dart';
 import 'package:vesperium/domain/journal/journal.dart';
 import 'package:vesperium/domain/puzzles/puzzle.dart';
+import 'package:vesperium/domain/sound/sounds.dart';
 import 'package:vesperium/presentation/art/journal_art.dart';
 import 'package:vesperium/presentation/common/medallion_button.dart';
 import 'package:vesperium/presentation/common/ornaments.dart';
 import 'package:vesperium/presentation/common/room_cover.dart';
 import 'package:vesperium/presentation/common/settings_scope.dart';
+import 'package:vesperium/presentation/common/sound_scope.dart';
 import 'package:vesperium/presentation/common/vesperium_buttons.dart';
 import 'package:vesperium/presentation/journal/clue_picture.dart';
 import 'package:vesperium/presentation/journal/journal_pages.dart';
@@ -65,11 +67,14 @@ class _JournalPanelState extends State<JournalPanel> {
 
   GameController get _game => widget.game;
 
-  void _turnTo(_Section section) => setState(() {
-    _section = section;
-    _joining = null;
-    _mismatch = null;
-  });
+  void _turnTo(_Section section) {
+    if (section != _section) playSound(context, SoundEffect.page);
+    setState(() {
+      _section = section;
+      _joining = null;
+      _mismatch = null;
+    });
+  }
 
   void _choose(String id) => setState(() {
     _open[_section] = id;
@@ -85,6 +90,10 @@ class _JournalPanelState extends State<JournalPanel> {
     }
     if (waiting == clue.id) return;
     final link = _game.perform(ConnectClues(waiting, clue.id)).link;
+    playSound(
+      context,
+      link == null ? SoundEffect.wrong : SoundEffect.thread,
+    );
     setState(() {
       _joining = null;
       _mismatch = link == null ? (_game.clue(waiting), clue) : null;

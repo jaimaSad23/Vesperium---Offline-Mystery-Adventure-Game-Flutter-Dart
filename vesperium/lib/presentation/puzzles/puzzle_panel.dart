@@ -5,10 +5,21 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vesperium/application/game_controller.dart';
 import 'package:vesperium/domain/engine/game_engine.dart';
 import 'package:vesperium/domain/puzzles/clock_rules.dart';
+import 'package:vesperium/domain/puzzles/dial_code_rules.dart';
+import 'package:vesperium/domain/puzzles/ink_test_rules.dart';
 import 'package:vesperium/domain/puzzles/linked_lamps_rules.dart';
+import 'package:vesperium/domain/puzzles/name_fragment_rules.dart';
 import 'package:vesperium/domain/puzzles/page_diff_rules.dart';
 import 'package:vesperium/domain/puzzles/puzzle.dart';
 import 'package:vesperium/domain/puzzles/puzzle_rules.dart';
+import 'package:vesperium/domain/puzzles/seating_rules.dart';
+import 'package:vesperium/domain/puzzles/shelf_balance_rules.dart';
+import 'package:vesperium/domain/puzzles/stair_route_rules.dart';
+import 'package:vesperium/domain/puzzles/stitch_path_rules.dart';
+import 'package:vesperium/domain/puzzles/strip_order_rules.dart';
+import 'package:vesperium/domain/puzzles/testimony_rules.dart';
+import 'package:vesperium/domain/puzzles/tube_routing_rules.dart';
+import 'package:vesperium/domain/sound/sounds.dart';
 import 'package:vesperium/presentation/art/journal_art.dart';
 import 'package:vesperium/presentation/art/ornament_art.dart';
 import 'package:vesperium/presentation/art/puzzle_art.dart';
@@ -16,9 +27,15 @@ import 'package:vesperium/presentation/common/medallion_button.dart';
 import 'package:vesperium/presentation/common/ornaments.dart';
 import 'package:vesperium/presentation/common/room_cover.dart';
 import 'package:vesperium/presentation/common/settings_scope.dart';
+import 'package:vesperium/presentation/common/sound_scope.dart';
+import 'package:vesperium/presentation/puzzles/bindery_boards.dart';
+import 'package:vesperium/presentation/puzzles/board_parts.dart';
 import 'package:vesperium/presentation/puzzles/clock_board.dart';
+import 'package:vesperium/presentation/puzzles/filing_boards.dart';
 import 'package:vesperium/presentation/puzzles/lamps_board.dart';
 import 'package:vesperium/presentation/puzzles/page_board.dart';
+import 'package:vesperium/presentation/puzzles/seventh_floor_boards.dart';
+import 'package:vesperium/presentation/puzzles/study_boards.dart';
 import 'package:vesperium/presentation/theme/vesperium_colors.dart';
 import 'package:vesperium/presentation/theme/vesperium_tokens.dart';
 
@@ -51,20 +68,36 @@ class _PuzzlePanelState extends State<PuzzlePanel> {
   String? _reply;
 
   void _play(PuzzleMove move) {
+    final before = widget.game.state.puzzles[widget.puzzle.id];
     final result = widget.game.perform(PlayMove(widget.puzzle.id, move));
     if (!result.isAllowed) return;
     final isSolved = result.solved != null;
-    unawaited(
+    final hasMoved = result.state.puzzles[widget.puzzle.id] != before;
+    playSound(
+      context,
       isSolved
-          ? HapticFeedback.mediumImpact()
-          : HapticFeedback.selectionClick(),
+          ? SoundEffect.solved
+          // An answer that changes nothing was the wrong one.
+          : !hasMoved && result.text != null
+          ? SoundEffect.wrong
+          : widget.puzzle.rules is LinkedLampsRules
+          ? SoundEffect.lamp
+          : SoundEffect.move,
     );
+    if (SettingsScope.of(context).value.vibration) {
+      unawaited(
+        isSolved
+            ? HapticFeedback.mediumImpact()
+            : HapticFeedback.selectionClick(),
+      );
+    }
     setState(() => _reply = isSolved ? null : result.text);
     if (isSolved) widget.onSolved(result);
   }
 
   void _startOver() {
     widget.game.perform(ResetPuzzle(widget.puzzle.id));
+    playSound(context, SoundEffect.page);
     setState(() => _reply = null);
   }
 
@@ -99,28 +132,14 @@ class _PuzzlePanelState extends State<PuzzlePanel> {
                     _header(context, isPaper),
                     const SizedBox(height: VesperiumSpace.xs),
                     Expanded(
-                      child: switch (puzzle.rules) {
-                        final ClockRules _ => ClockBoard(
+                      child: _board(
+                        BoardView(
+                          puzzle: puzzle,
                           board: board,
-                          objective: puzzle.objective,
                           reply: _reply,
                           onMove: _play,
                         ),
-                        final LinkedLampsRules _ => LampsBoard(
-                          board: board,
-                          objective: puzzle.objective,
-                          painting: widget.game.clue('C09'),
-                          onMove: _play,
-                        ),
-                        final PageDiffRules rules => PageBoard(
-                          rules: rules,
-                          board: board,
-                          objective: puzzle.objective,
-                          reply: _reply,
-                          onMove: _play,
-                        ),
-                        _ => const SizedBox.shrink(),
-                      },
+                      ),
                     ),
                   ],
                 ),
@@ -132,6 +151,51 @@ class _PuzzlePanelState extends State<PuzzlePanel> {
         ),
       ),
     );
+  }
+
+  Widget _board(BoardView view) {
+    final game = widget.game;
+    String told(String clueId) => game.clue(clueId).text;
+    return switch (view.puzzle.rules) {
+      ClockRules() => ClockBoard(
+        board: view.board,
+        objective: view.puzzle.objective,
+        reply: view.reply,
+        onMove: view.onMove,
+      ),
+      LinkedLampsRules() => LampsBoard(
+        board: view.board,
+        objective: view.puzzle.objective,
+        painting: game.clue('C09'),
+        onMove: view.onMove,
+      ),
+      final PageDiffRules rules => PageBoard(
+        rules: rules,
+        board: view.board,
+        objective: view.puzzle.objective,
+        reply: view.reply,
+        onMove: view.onMove,
+      ),
+      DialCodeRules() => DialsBoard(view: view, rule: told('C14')),
+      TubeRoutingRules() => TubesBoard(view: view),
+      final InkTestRules rules => InksBoard(
+        view: view,
+        rules: rules,
+        chart: told('C19'),
+      ),
+      final StripOrderRules rules => StripsBoard(view: view, rules: rules),
+      final StitchPathRules rules => StitchesBoard(view: view, rules: rules),
+      final SeatingRules rules => SeatsBoard(view: view, rules: rules),
+      final TestimonyRules rules => TestimonyBoard(
+        view: view,
+        rules: rules,
+        found: {for (final id in game.state.clues) id: game.clue(id)},
+      ),
+      StairRouteRules() => StairBoard(view: view),
+      final ShelfBalanceRules rules => ShelfBoard(view: view, rules: rules),
+      final NameFragmentRules rules => NameBoard(view: view, rules: rules),
+      _ => const SizedBox.shrink(),
+    };
   }
 
   Widget _header(BuildContext context, bool isPaper) {

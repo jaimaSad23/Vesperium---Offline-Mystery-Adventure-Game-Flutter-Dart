@@ -14,16 +14,17 @@ Updated at the end of every task.
 |---|---|
 | **Completed** | Phase 0 documents. Phase 1A foundation: on 28 Dec 2026 you reported a clean analysis, 16 of 16 tests, a debug APK and launch on an LE2111 phone |
 | **Verified** | Phase 2, visual foundation, on 28 Dec 2026: clean analysis, 48 of 48 tests, debug build and launch on an LE2111 phone, look approved by you |
-| **To watch** | 233 frames were skipped once at startup in a debug build. Not yet measured in profile mode |
+| **To watch** | 233 frames were skipped once at startup in a debug build. Not yet measured in profile mode. Profile builds now print slow frames every 600 frames |
 | **Passed tests** | Phase 3, exploration engine: 86 of 86 tests and a run on an LE2111 phone, 28 Dec 2026. The walk through all six rooms by hand was not reported |
 | **Passed tests** | Phases 4 and 5, inventory and detective journal: clean analysis and 140 of 140 tests, 28 Dec 2026. Use on the phone not reported |
-| **Awaiting verification** | Milestone 06, puzzle engine: reusable rules, solver, hints, doors, and P02, P03 and P04 with their screens. 189 tests expected |
+| **Partly verified** | Milestone 06, puzzle engine with P02, P03 and P04: clean analysis and 188 of 189 tests, 28 Dec 2026. The failing test looked for a word without its comma and was corrected; the new run was not reported |
+| **Partly verified** | Version 0.10.1 on 28 Dec 2026: 362 of 363 tests passed. The one failure was a mistake in the test, corrected in 0.10.2. Phone checks not reported. Milestone 07, story system: not reported as run. Milestone 08, complete chapter: all 14 puzzles, all 34 clues, seven items, Nerys's account of the last evening, the player's name. The temporary steps of 07 are gone. Milestone 09, persistence: save files, checksum, backup, recovery, notices. Milestone 10, polishing: original sound, transitions, animation, comfort settings, keyboard use, cheaper drawing. 363 tests expected in all |
 | **Project structure** | `lib/` in four layers, `assets/fonts/`, `test/`, `android/`, `docs/` |
-| **Outstanding** | 1A: manual phone checks and first commit. 1B, postponed at your request: CI, trial release bundle with all plugins, changelog, test plan. Decisions in section 6 |
-| **Known bugs** | None reported |
+| **Outstanding** | 1A: manual phone checks and first commit. 1B: CI, changelog and test plan are written; the first release bundle has not been built. Decisions in section 6 |
+| **Known bugs** | None open. Fixed in 0.10.1 and confirmed by your run: since milestone 08 the content loader refused a puzzle that begins a scene, so no game could be loaded. On 28 Dec 2026 version 0.9.0 gave 85 passed and 175 failed for this reason |
 | **Architectural decisions** | See ARCHITECTURE.md, section 12 |
-| **Temporary** | The Study door is open until P09 exists. Rooms after the Catalogue Room can be visited, but their puzzles are not built |
-| **Next milestone** | P05 to P08 on the same engine, once 06 is verified. 1B must happen before the file and audio plugins |
+| **Awaiting verification** | Milestones 11 and 12, version 1.0.0 (13): quality assurance and release preparation. 374 tests expected, two more on the phone. See TEST_PLAN.md and RELEASE_CHECKLIST.md |
+| **Next milestone** | Only the owner can do what is left: phone checks, players, the upload key, creator and contact, screenshots, Play Console and the closed test |
 
 ## 2. Risks
 

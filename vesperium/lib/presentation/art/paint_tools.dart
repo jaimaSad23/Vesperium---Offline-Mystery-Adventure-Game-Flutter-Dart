@@ -46,6 +46,37 @@ Paint glow(Offset centre, double radius, int colour, double strength) {
     );
 }
 
+final Map<int, Shader> _lights = {};
+
+/// Draws the same light as [glow], for things painted in every frame.
+///
+/// One gradient is kept for each colour, and moved, sized and dimmed as
+/// needed, instead of making a new one each time.
+void drawGlow(
+  Canvas canvas,
+  Offset centre,
+  double radius,
+  int colour,
+  double strength, {
+  BlendMode blendMode = BlendMode.srcOver,
+}) {
+  if (strength <= 0 || radius <= 0) return;
+  final light = _lights[colour] ??= glow(Offset.zero, 1, colour, 1).shader!;
+  canvas
+    ..save()
+    ..translate(centre.dx, centre.dy)
+    ..scale(radius)
+    ..drawCircle(
+      Offset.zero,
+      1,
+      Paint()
+        ..shader = light
+        ..blendMode = blendMode
+        ..color = Color.fromRGBO(0, 0, 0, strength > 1 ? 1 : strength),
+    )
+    ..restore();
+}
+
 /// A four-pointed star, the recurring mark of the library.
 Path starPath(Offset centre, double radius) {
   final waist = radius * 0.2;

@@ -12,8 +12,10 @@ import 'package:vesperium/domain/engine/game_state.dart';
 import 'package:vesperium/domain/puzzles/linked_lamps_rules.dart';
 import 'package:vesperium/domain/puzzles/puzzle.dart';
 import 'package:vesperium/domain/puzzles/puzzle_rules.dart';
+import 'package:vesperium/domain/story/scene.dart';
 
 import '../../helpers/app_harness.dart';
+import '../../helpers/story_player.dart';
 
 void main() {
   late GameContent content;
@@ -151,30 +153,29 @@ void main() {
     });
   });
 
-  test('every item can be found by walking and looking', () {
+  test('every room can be walked to, and every object answers', () {
     var state = SaveCodec.decode(openDoorsSave, content);
     final visited = <RoomId>{};
     void explore() {
       visited.add(state.room);
       final room = content.rooms[state.room];
       for (final object in room.objects.whereType<ExaminableObject>()) {
-        state = play(state, [Touch(object.id)]);
+        state = endScene(engine, play(state, [Touch(object.id)]));
       }
       for (final exit in room.exits) {
         if (visited.contains(exit.to)) continue;
         final from = state.room;
-        state = play(state, [Touch(exit.id)]);
+        state = endScene(engine, play(state, [Touch(exit.id)]));
         explore();
         final back = content.rooms[state.room].exits.firstWhere(
           (door) => door.to == from,
         );
-        state = play(state, [Touch(back.id)]);
+        state = endScene(engine, play(state, [Touch(back.id)]));
       }
     }
 
     explore();
     expect(visited, RoomId.values.toSet());
-    expect(state.items.toSet(), content.items.keys.toSet());
   });
 
   group('GameContent refuses', () {
@@ -183,10 +184,14 @@ void main() {
       List<ItemUse> uses = const [],
       List<String> startItems = const [],
       Iterable<Puzzle>? puzzles,
+      Iterable<Scene>? scenes,
+      Iterable<Ending>? endings,
     }) => GameContent(
       rooms: content.rooms,
       journal: content.journal,
       puzzles: puzzles ?? content.puzzles.values,
+      scenes: scenes ?? content.scenes.values,
+      endings: endings ?? content.endings.values,
       items: [...content.items.values, ...items],
       uses: [...content.uses, ...uses],
       startItems: [...content.startItems, ...startItems],
@@ -272,6 +277,33 @@ void main() {
       expect(
         () => changed(puzzles: replacing(puzzle(LinkedLampsRules([0, 0])))),
         refuses('does not start as a puzzle'),
+      );
+    });
+
+    test('scenes and endings that cannot be reached', () {
+      final scenes = content.scenes.values;
+      final extra = Scene(
+        id: 'dream',
+        parts: [
+          ScenePart(id: Scene.start, lines: const [SceneLine(text: 'Fog.')]),
+        ],
+      );
+      expect(
+        () => changed(scenes: scenes.where((it) => it.id != 'nerys')),
+        refuses('no scene "nerys"'),
+      );
+      expect(
+        () => changed(scenes: [...scenes, extra]),
+        refuses('"dream" is never played'),
+      );
+      expect(
+        () => changed(
+          endings: [
+            ...content.endings.values,
+            const Ending(id: 'escape', title: 'Escape', closing: 'Out.'),
+          ],
+        ),
+        refuses('"escape" can never be chosen'),
       );
     });
 

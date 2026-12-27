@@ -170,14 +170,16 @@ void paintMist(Canvas canvas, double t, int colour) {
     canvas.save();
     canvas.translate(120.0 + i * 352 + sway, 884);
     canvas.scale(1, 0.19);
-    canvas.drawCircle(
-      Offset.zero,
-      360,
-      glow(Offset.zero, 360, colour, 0.2),
-    );
+    drawGlow(canvas, Offset.zero, 360, colour, 0.2);
     canvas.restore();
   }
 }
+
+final Paint _cloth = across(const Rect.fromLTRB(-60, 0, 230, 900), const [
+  0xF004050B,
+  0xC80B0817,
+  0x70140E26,
+]);
 
 /// Dark drapery and drifting lights between the player and the room.
 void paintForeground(Canvas canvas, double t) {
@@ -188,7 +190,6 @@ void paintForeground(Canvas canvas, double t) {
       canvas.scale(-1, 1);
     }
     final reach = 52 + sin(t * _turn * 2 + i) * 5;
-    const cloth = Rect.fromLTRB(-60, 0, 230, 900);
     canvas.drawPath(
       Path()
         ..moveTo(-80, -10)
@@ -197,7 +198,7 @@ void paintForeground(Canvas canvas, double t) {
         ..quadraticBezierTo(reach - 70, 640, reach - 30, 910)
         ..lineTo(-80, 910)
         ..close(),
-      across(cloth, [0xF004050B, 0xC80B0817, 0x70140E26]),
+      _cloth,
     );
     canvas.restore();
   }
@@ -206,11 +207,7 @@ void paintForeground(Canvas canvas, double t) {
     final y = 140 + (i * 197 % 640) + cos((t * 3 + i * 0.37) * _turn) * 40;
     final at = Offset(x, y);
     final light = 0.05 + 0.05 * sin((t * 5 + i * 0.13) * _turn);
-    canvas.drawCircle(
-      at,
-      36.0 + i % 3 * 16,
-      glow(at, 36.0 + i % 3 * 16, 0xFFFFE2A3, light),
-    );
+    drawGlow(canvas, at, 36.0 + i % 3 * 16, 0xFFFFE2A3, light);
   }
 }
 

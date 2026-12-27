@@ -1,16 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vesperium/presentation/common/library_page.dart';
 import 'package:vesperium/presentation/common/vesperium_buttons.dart';
+import 'package:vesperium/presentation/credits/about.dart';
 import 'package:vesperium/presentation/theme/vesperium_tokens.dart';
 
 class CreditsScreen extends StatelessWidget {
   const CreditsScreen({super.key});
 
-  static const List<(String heading, String text)> _entries = [
+  static final List<(String heading, String text)> _entries = [
+    if (About.creator.isNotEmpty) ('Made by', About.creator),
     (
       'Vesperium',
-      'An original mystery. Its story, puzzles and artwork were made for this '
-          'game.',
+      'An original mystery. Its story, puzzles, artwork, music and sounds were '
+          'made for this game.',
     ),
     (
       'Typefaces',
@@ -19,9 +21,15 @@ class CreditsScreen extends StatelessWidget {
     ),
     (
       'Your privacy',
-      'There are no accounts, advertisements or tracking. Your settings stay '
-          'on this device.',
+      'Vesperium collects nothing and sends nothing. It has no accounts, '
+          'advertisements, purchases or tracking, and it cannot use the '
+          'internet.\n\n'
+          'The name you sign with, your progress and your settings are kept '
+          'only on this device, where other apps cannot read them. Android may '
+          'copy them if you move to a new phone. Clearing the storage of the '
+          'app, or removing it, deletes them.',
     ),
+    if (About.contact.isNotEmpty) ('Questions', About.contact),
   ];
 
   @override

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vesperium/domain/sound/sounds.dart';
 import 'package:vesperium/presentation/common/ornaments.dart';
+import 'package:vesperium/presentation/common/sound_scope.dart';
 import 'package:vesperium/presentation/theme/vesperium_colors.dart';
 import 'package:vesperium/presentation/theme/vesperium_tokens.dart';
 
@@ -21,7 +23,10 @@ class MenuButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextButton(
-      onPressed: onPressed,
+      onPressed: () {
+        playSound(context, SoundEffect.press);
+        onPressed();
+      },
       style: ButtonStyle(
         animationDuration: VesperiumMotion.press,
         minimumSize: const WidgetStatePropertyAll(
@@ -79,7 +84,10 @@ class GiltButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isOn = selected ?? false;
     final button = OutlinedButton(
-      onPressed: onPressed,
+      onPressed: () {
+        playSound(context, SoundEffect.press);
+        onPressed();
+      },
       style: OutlinedButton.styleFrom(
         animationDuration: VesperiumMotion.press,
         minimumSize: const Size(96, VesperiumSpace.touchTarget),
@@ -120,7 +128,10 @@ class PaperButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FilledButton(
-      onPressed: onPressed,
+      onPressed: () {
+        playSound(context, SoundEffect.press);
+        onPressed();
+      },
       style: FilledButton.styleFrom(
         animationDuration: VesperiumMotion.press,
         minimumSize: const Size(160, VesperiumSpace.touchTarget),

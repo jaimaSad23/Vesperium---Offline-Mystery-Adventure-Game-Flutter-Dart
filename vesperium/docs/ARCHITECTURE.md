@@ -104,6 +104,7 @@ abstract interface class SolvablePuzzle<S, M> implements PuzzleRules<S, M> {
 - `Puzzle` joins the rules to the text, hints and effects from `puzzles.json`. `PuzzleProgress` holds the board, hints read and whether it is solved.
 - Actions: `PlayMove`, `ResetPuzzle`, `AskHint`. Effects: `openPuzzle`, `solvePuzzle` (for puzzles played with items). Condition: `puzzle`, true once solved. Doors take an `opens` condition and a `closed` text.
 - `PuzzleMap`, a test helper, tries every move on every reachable board. It proves that each puzzle has one answer and no dead ends.
+- **Complete in milestone 08.** All 14 puzzles use this interface. `Puzzle.details` holds the names and statements written on a board. New boards are built from the shared parts in `board_parts.dart`. `test/helpers/solutions.dart` holds one solution for each puzzle; boards that are too many to try one by one have their own exhaustive test.
 - **To add a puzzle:** write its rules class, add a `kind` in `ContentLoader`, an entry in `puzzles.json` with its text, and a board widget in `PuzzlePanel`.
 
 | Rules class | Puzzle | Solver used in tests |
@@ -122,6 +123,15 @@ abstract interface class SolvablePuzzle<S, M> implements PuzzleRules<S, M> {
 | `StairRouteRules` | P12 | Depth-first route search |
 | `ShelfBalanceRules` | P13 | All 20 arrangements |
 | `NameFragmentRules` | P14 | Coverage check |
+
+### Story
+
+**As built in milestone 07.** `story.json` holds the characters, the scenes and the endings.
+
+- A `Scene` is made of parts. A part has lines, then choices, another part, or the end. Lines and choices can have conditions; a choice can be offered once only. Every scene checks itself: all parts are reached, all lead to an end, and the player always has an answer.
+- `GameState.scene` is the place in the scene being played. It is saved, so a game closed in mid-sentence opens at the same line. While it is set, only `AdvanceScene` and `ChooseAnswer` are allowed.
+- Effects: `playScene`, `decide`. Conditions: `scene` (played to its end), `decided` (with or without `as`). Rooms can have `arrivals`, tried on walking in. A door's `closed` is a list of interactions, so a locked door can explain itself or open a puzzle. Solving a puzzle can begin a scene, which waits until the puzzle's last word is closed.
+- A decision is settled once. The endings are the options of the decision `name`, and each `Ending` states what must be understood before it is offered. `ChooseAgain` takes back that one decision; `seenEndings` remembers all endings seen.
 
 ## 4. Content
 
@@ -152,7 +162,7 @@ abstract interface class SolvablePuzzle<S, M> implements PuzzleRules<S, M> {
 - Text keys follow from IDs: `vestibule.title`, `vestibule.coat.label`, `vestibule.coat.text`. A missing key fails the content test.
 - The first interaction whose `when` is true applies.
 - All player-visible text sits in `strings_en.json` by key, so translation later needs no code change.
-- The player's name is inserted at display time through `{player}`.
+- The player's name is inserted at display time through `{player}`. It is typed on the invitation, cut to 20 characters, and *Rowan Vale* if left empty. The field asks the keyboard not to learn from it.
 - IDs match GAME_DESIGN.md exactly: `C04`, `P03`, `D1`.
 - `ContentLoader` parses to typed objects at launch and reports the file and key of any error.
 
@@ -193,10 +203,7 @@ Colours, text styles, spacing and durations live in one `ThemeExtension`. Widget
 
 ```json
 {
-  "schemaVersion": 1,
-  "appVersion": "1.0.0+1",
-  "savedAt": "2027-03-01T18:20:00Z",
-  "chapter": "the_appointment",
+  "schemaVersion": 6,
   "checksum": "a1b2c3d4",
   "state": { }
 }
@@ -204,7 +211,7 @@ Colours, text styles, spacing and durations live in one `ThemeExtension`. Widget
 
 The checksum is CRC-32 over the encoded state. It detects damage, not tampering, which is all an offline single-player game needs. It takes about fifteen lines of Dart, so no package is added.
 
-**As built:** version 2 added `links` (connections made) and `readClues`; version 3 adds `puzzles`, each with its board and hints read. Whether a puzzle is solved is worked out from its board on loading. Older saves are upgraded when read. Checksum and backup files follow in Phase 8.
+**As built:** version 2 added `links` (connections made) and `readClues`; version 3 adds `puzzles`, each with its board and hints read; version 4 adds the story: scenes seen, decisions, endings seen and the place in a scene; version 5 adds the player's name. Whether a puzzle is solved is worked out from its board on loading. Version 6 adds the checksum. Older saves are upgraded when read.
 
 ### Files
 
@@ -215,7 +222,7 @@ In the app's private support directory:
 | `save.json` | Current progress |
 | `save.bak.json` | The previous good save |
 | `save.tmp` | Written first, never read |
-| `decision2.json` | Checkpoint before the last decision |
+| `*.damaged`, `*.newer` | Saves that could not be used, put aside |
 
 ### Writing
 
@@ -226,23 +233,30 @@ In the app's private support directory:
 
 Writes are queued so two can never overlap. If the app is killed between steps 3 and 4, the backup still loads.
 
-**When:** a clue or item found, a puzzle solved or left, a room entered, a decision made, and when the app goes to the background.
+**When:** after every change, and once more when the app is put away. One save is written at a time; changes made meanwhile are saved together afterwards.
 
 ### Loading
 
 1. Try `save.json`: parse, check version, verify checksum, check that every ID exists.
-2. If that fails, try `save.bak.json` and tell the player they were returned to a recent point.
-3. If both fail, rename the damaged files to `*.corrupt`, say so plainly, and offer a new game. Never crash and never delete silently.
+2. If it is damaged, put it aside, use `save.bak.json`, and tell the player that they are one step back. If it is only missing, the app was stopped between two steps of writing, and the backup is used without a word.
+3. If neither can be used, put both aside, say so plainly, and offer a new game. Nothing is deleted.
+4. If the storage cannot be read at all, the game can be played but nothing is written, so that a good save is never written over. The player is told.
 
-**Versions.** `migrate(json, from: n)` steps up one version at a time, and each version keeps a sample file in the tests. A save from a *newer* app version is left untouched, with a message to update.
+**Versions.** `migrate(json, from: n)` steps up one version at a time, and each version keeps a sample file in the tests. A save from a *newer* app version is left untouched, with a message to update; it is put aside only if the player chooses to begin again.
 
 **New game** requires confirmation when progress exists.
 
 ## 7. Settings and audio
 
-**Settings** use `SharedPreferencesWithCache`: ambience volume, effects volume, mute, text size, reduced motion, show-objects markers. Reduced motion also follows the system setting through `MediaQuery.disableAnimations`.
+**Settings** use `SharedPreferencesWithCache`: ambience volume, effects volume, mute, text size, high contrast, speech at once, reduced motion, show-objects markers, vibration. Reduced motion and high contrast also follow the phone through `MediaQuery`.
 
-**Audio** sits behind an `AudioService` interface with two implementations: `AudioplayersService` and `SilentAudioService`, used in tests and whenever audio fails to start. A sound failure is logged and ignored. The package documentation warns that native looping can leave gaps, so ambience uses two players that cross-fade. Audio pauses with the app.
+**Audio, as built in milestone 10.**
+
+- `Ambience` and `SoundEffect` in `domain/sound` name every sound. `SoundController` decides what is heard from the place and the settings. `AudioService` is the interface to the device, `DeviceAudioService` its only implementation, and tests use a fake.
+- `GameAudio.kt` plays ambience with `MediaPlayer`, fading from one round to the next, and effects with `SoundPool`. It asks for audio focus, falls silent for a call, and leaves the player's own music alone if it was on before the game.
+- Each round of ambience is quietest where it begins again, so a gap on a slow phone falls into silence.
+- A failure is logged and ignored. If sound cannot start, the game stays silent.
+- All files are made by `tool/make_sounds.py`. No recording is used.
 
 ## 8. Navigation
 
@@ -252,7 +266,7 @@ Writes are queued so two can never overlap. If the app is killed between steps 3
 | Back pressed in | Result |
 |---|---|
 | Document, inventory, journal, puzzle | Closes it; puzzle state is kept |
-| Dialogue | Nothing during a decision; otherwise opens Pause |
+| Dialogue, and the end of the chapter | Opens Pause. Nothing is decided |
 | Room | Opens Pause |
 | Pause | Returns to the game |
 | Main menu | Leaves the app |
@@ -327,15 +341,13 @@ Folders are created when the phase that needs them begins, not all at once.
 
 ## 10. Dependencies
 
-Versions were read from pub.dev on 27 December 2026; the pages for `path_provider` and `audioplayers` were cached copies from October. We will confirm them with `flutter pub add` and `flutter pub outdated` in Phase 1.
+Versions were read from pub.dev on 27 and 28 December 2026.
 
 | Package | Version seen | Publisher | Why it is needed | Added in |
 |---|---|---|---|---|
 | `material_ui` | 1.14.0 | flutter.dev | Material widgets. Flutter 3.50 deprecated `package:flutter/material.dart` and moved it here; `flutter create` adds it by default | Phase 1 |
 | `flutter_svg` | 2.6.0 | flutter.dev | Flutter has no built-in SVG support | Phase 3 |
-| `path_provider` | 2.1.6 | flutter.dev | Finds the app's private folder for saves | Phase 8 |
 | `shared_preferences` | 2.5.6 | flutter.dev | Lightweight settings, as specified. We use the newer cached API, because the original one is due to be deprecated | Phase 2 |
-| `audioplayers` | 6.8.1 | blue-fire.xyz (verified) | Several sounds at once, looping, per-player volume | Phase 9 |
 
 Development only: `flutter_test`, `integration_test` (both from the Flutter SDK) and `flutter_lints`.
 
@@ -348,6 +360,8 @@ Development only: `flutter_test`, `integration_test` (both from the Flutter SDK)
 | freezed, json_serializable | Adds a build step for a modest number of models |
 | google_fonts | Can download fonts at runtime; the game is offline, so fonts are bundled |
 | crypto | Only a small checksum is needed |
+| audioplayers 6.8.1, just_audio | Both depend on path_provider, which was left out for the reason below, and audioplayers also on http. The game needs one looping sound and short effects, which Android plays by itself |
+| path_provider | Newer versions of its Android part are built on JNI, which can bring a native toolchain into the build. The game needs one path, so `MainActivity.kt` gives it in a dozen lines |
 
 ### Platform baseline
 
@@ -404,6 +418,20 @@ Details go in TEST_PLAN.md at Phase 1 and grow with each phase.
 | 24 | Puzzle boards are lists of whole numbers | One save format, one solver, one reset for every puzzle | A separate state class and codec for each puzzle |
 | 25 | Hints live in the journal and open from the puzzle | One place to read them, and they stay available | A second hint window |
 | 26 | The clock does not say whether a wrong time is too early or too late | Otherwise it could be solved by halving instead of by thinking | Closer and further replies |
+| 27 | The place in a scene is part of the saved state | Nothing said is lost when a phone call closes the game | Restarting the scene |
+| 28 | The last decision is taken back by removing it, not by a stored checkpoint | It is the only thing the finale changes, so a second copy of the game is not needed | A checkpoint file |
+| 29 | Answers are checked in Dart rules, and the clues that lead to them are proved in tests | The game needs only the answer; the test proves that the clues allow no other | Solvers in the app |
+| 30 | Boards that need two things use two touches, never only dragging | Works for every hand and with a screen reader | Drag and drop alone |
+| 31 | The private folder comes from a small platform channel instead of `path_provider` | One question does not justify a plugin; this replaces the plan in Phase 0 | `path_provider` |
+| 32 | When storage cannot be read, nothing is written in that session | A passing fault must not cost a good save | Starting a new game over it |
+| 33 | `savedAt`, `appVersion` and `chapter` are left out of the save | Nothing uses them yet, and a version step can add them | Unused fields |
+| 34 | Sound is played by one Kotlin class instead of a package | Fewer dependencies, no network code in the app, and control over fading and focus. It has to be written again for another platform | `audioplayers`, `just_audio` |
+| 35 | Sounds are made by a script kept in the project | Their origin can be proved, and any of them can be changed | Sound libraries with licences to track |
+| 36 | A room's movement stops behind a dark panel | It cannot be seen, and it costs battery | Drawing it anyway |
+| 37 | Panels leave through `PanelSlot`, which makes them untouchable at once | A second touch on a closing panel must not reach the game | Removing panels without a transition |
+| 38 | Every drawn button and object can be reached with a keyboard or game controller | Switches and controllers are how some people play | Touch and screen readers only |
+| 39 | One walk through the chapter serves the widget test and the phone test | The same play is proved in both places | Two scripts that drift apart |
+| 40 | Without an upload key a release build uses the debug key, and `tool/build_release.ps1` refuses it | The game can be tried in release mode by anyone, and the wrong bundle cannot be sent | Failing every release build without the key |
 | 12 | Phone and game text sizes multiply, up to double size | Respects both choices and keeps layouts usable | Ignoring one of them |
 | 13 | Settings failures never stop the game | Defaults are always usable | An error screen for a preference |
 | 14 | Kotlin incremental compilation is off | It can fail on Windows when the project and Pub cache are on different drives | Asking every contributor to move folders |

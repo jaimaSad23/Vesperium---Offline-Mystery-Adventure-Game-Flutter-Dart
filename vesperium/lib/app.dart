@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vesperium/application/game_controller.dart';
 import 'package:vesperium/application/settings_controller.dart';
+import 'package:vesperium/application/sound_controller.dart';
 import 'package:vesperium/presentation/common/art_cache.dart';
 import 'package:vesperium/presentation/common/game_scope.dart';
 import 'package:vesperium/presentation/common/library_scene.dart';
 import 'package:vesperium/presentation/common/settings_scope.dart';
+import 'package:vesperium/presentation/common/sound_scope.dart';
 import 'package:vesperium/presentation/loading/loading_screen.dart';
 import 'package:vesperium/presentation/theme/vesperium_theme.dart';
 
@@ -14,6 +16,7 @@ class VesperiumApp extends StatelessWidget {
     required this.settings,
     required this.game,
     required this.art,
+    required this.sound,
     super.key,
   });
 
@@ -21,6 +24,7 @@ class VesperiumApp extends StatelessWidget {
 
   final GameController game;
   final ArtCache art;
+  final SoundController sound;
 
   @override
   Widget build(BuildContext context) {
@@ -29,17 +33,21 @@ class VesperiumApp extends StatelessWidget {
       child: GameScope(
         game: game,
         art: art,
-        child: MaterialApp(
-          title: 'Vesperium',
-          debugShowCheckedModeBanner: false,
-          theme: buildVesperiumTheme(),
-          builder: (context, child) => _GameTextScale(child: child!),
-          home: LoadingScreen(
-            load: () => Future.wait([
-              settings.load(),
-              game.load(),
-              LibraryScene.prepare(art),
-            ]),
+        child: SoundScope(
+          sound: sound,
+          child: MaterialApp(
+            title: 'Vesperium',
+            debugShowCheckedModeBanner: false,
+            theme: buildVesperiumTheme(),
+            builder: (context, child) => _ReadingComfort(child: child!),
+            home: LoadingScreen(
+              load: () => Future.wait([
+                settings.load(),
+                game.load(),
+                LibraryScene.prepare(art),
+                sound.load(),
+              ]),
+            ),
           ),
         ),
       ),
@@ -47,12 +55,15 @@ class VesperiumApp extends StatelessWidget {
   }
 }
 
-/// Combines the phone's text size with the one chosen in the game.
-class _GameTextScale extends StatelessWidget {
-  const _GameTextScale({required this.child});
+/// Applies the player's reading settings to every screen: contrast, and the
+/// phone's text size combined with the one chosen in the game.
+class _ReadingComfort extends StatelessWidget {
+  const _ReadingComfort({required this.child});
 
   static const double _largest = 2;
   static const double _sample = 16;
+  static final ThemeData _normal = buildVesperiumTheme();
+  static final ThemeData _bright = buildVesperiumTheme(highContrast: true);
 
   final Widget child;
 
@@ -65,7 +76,10 @@ class _GameTextScale extends StatelessWidget {
       data: MediaQuery.of(
         context,
       ).copyWith(textScaler: TextScaler.linear(combined)),
-      child: child,
+      child: Theme(
+        data: highContrastOf(context) ? _bright : _normal,
+        child: child,
+      ),
     );
   }
 }

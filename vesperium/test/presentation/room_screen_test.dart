@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vesperium/data/content/content_loader.dart';
 import 'package:vesperium/domain/content/room.dart';
@@ -71,6 +72,8 @@ void main() {
     for (final (door, title) in walk) {
       final room = _stage(tester).room;
       for (final object in room.objects.whereType<ExaminableObject>()) {
+        // People answer in scenes of their own.
+        if (const {'lisle', 'nerys'}.contains(object.id)) continue;
         if (!read.add('${room.id.key}.${object.id}')) continue;
         await _touch(tester, object.id);
         expect(find.text('Step back'), findsOneWidget, reason: object.id);
@@ -106,6 +109,15 @@ void main() {
     expect(find.text('Leave'), findsOneWidget);
     await tapText(tester, 'Continue');
     expect(find.text('The Great Reading Room'), findsOneWidget);
+  });
+
+  testWidgets('the register holds the name that was typed', (tester) async {
+    await openMenu(tester, FakeSettingsRepository(stillSettings));
+    await tapText(tester, 'The Invitation');
+    await tester.enterText(find.byType(EditableText), 'Ada Quill');
+    await tapText(tester, 'Enter the library');
+    await _touch(tester, 'register');
+    expect(find.textContaining('"Ada Quill," it says'), findsOneWidget);
   });
 
   testWidgets('a locked door explains itself and stays shut', (tester) async {

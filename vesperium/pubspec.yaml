@@ -1,7 +1,7 @@
 name: vesperium
 description: An original, offline mystery adventure about a library that remembers what the world forgets.
 publish_to: 'none'
-version: 0.6.0+6
+version: 1.0.0+13
 
 environment:
   sdk: ^3.14.0
@@ -17,11 +17,15 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  integration_test:
+    sdk: flutter
   shared_preferences_platform_interface: ^2.4.2
 
 flutter:
   uses-material-design: true
   assets:
+    - assets/audio/ambience/
+    - assets/audio/effects/
     - assets/content/chapter_01/
     - assets/content/chapter_01/rooms/
     - assets/fonts/OFL-CormorantGaramond.txt

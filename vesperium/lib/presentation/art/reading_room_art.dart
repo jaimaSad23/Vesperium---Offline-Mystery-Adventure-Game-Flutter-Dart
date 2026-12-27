@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:ui';
 
+import 'package:vesperium/presentation/art/character_art.dart';
 import 'package:vesperium/presentation/art/paint_tools.dart';
 import 'package:vesperium/presentation/art/room_props.dart';
 
@@ -30,6 +31,7 @@ void paintReadingRoom(Canvas canvas) {
   _painting(canvas);
   _rules(canvas);
   _case(canvas);
+  paintStandingLisle(canvas, 1146, 716);
   _desks(canvas);
   lectern(canvas, 485, 566, 210);
 

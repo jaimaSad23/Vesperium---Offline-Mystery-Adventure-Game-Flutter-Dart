@@ -38,6 +38,211 @@
           "addClue": "C13"
         }
       ]
+    },
+    {
+      "id": "P05",
+      "kind": "dial_code",
+      "word": "NOBODY",
+      "effects": [
+        {
+          "addClue": "C16"
+        },
+        {
+          "addItem": "capsule"
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "kind": "tube_routing",
+      "details": 5
+    },
+    {
+      "id": "P07",
+      "kind": "ink_test",
+      "inks": [
+        3,
+        4,
+        1,
+        2,
+        1
+      ],
+      "details": 17,
+      "effects": [
+        {
+          "addClue": "C22"
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "kind": "strip_order",
+      "start": [
+        3,
+        5,
+        1,
+        0,
+        4,
+        2
+      ],
+      "answer": [
+        1,
+        2,
+        3,
+        4,
+        0,
+        5
+      ],
+      "nicks": [
+        0,
+        2,
+        2,
+        3,
+        3,
+        1,
+        1,
+        4,
+        5,
+        0
+      ],
+      "details": 6,
+      "effects": [
+        {
+          "addClue": "C23"
+        }
+      ]
+    },
+    {
+      "id": "P09",
+      "kind": "stitch_path",
+      "holes": 6,
+      "stitches": [
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        0,
+        0,
+        2,
+        2,
+        4,
+        1,
+        4
+      ],
+      "knots": [
+        0,
+        1
+      ],
+      "effects": [
+        {
+          "addClue": "C24"
+        },
+        {
+          "addItem": "study_key"
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "kind": "seating",
+      "answer": [
+        1,
+        2,
+        3,
+        4,
+        0,
+        5,
+        6
+      ],
+      "details": 12,
+      "effects": [
+        {
+          "addClue": "C31"
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "kind": "testimony",
+      "evidence": [
+        "C03",
+        "C04",
+        "C15",
+        "C17",
+        "C22",
+        "C24",
+        "C28",
+        "C29"
+      ],
+      "disproof": [
+        [
+          "C03",
+          "C04"
+        ],
+        [
+          "C22"
+        ],
+        [],
+        [],
+        [
+          "C28",
+          "C17"
+        ],
+        []
+      ],
+      "details": 6,
+      "effects": [
+        {
+          "playScene": "truth"
+        }
+      ]
+    },
+    {
+      "id": "P12",
+      "kind": "stair_route"
+    },
+    {
+      "id": "P13",
+      "kind": "shelf_balance",
+      "weights": [
+        7,
+        6,
+        9,
+        4,
+        2,
+        5
+      ],
+      "details": 6,
+      "effects": [
+        {
+          "addItem": "keepers_pen"
+        }
+      ]
+    },
+    {
+      "id": "P14",
+      "kind": "name_fragments",
+      "first": "MATTHIAS",
+      "last": "BRANDRETH",
+      "fragments": [
+        "MA..HI",
+        "TT..AS",
+        "BRAN",
+        "DRETH"
+      ],
+      "details": 4,
+      "effects": [
+        {
+          "playScene": "finale"
+        }
+      ]
     }
   ]
 }

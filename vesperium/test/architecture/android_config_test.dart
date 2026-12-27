@@ -18,6 +18,35 @@ void main() {
     expect(manifest, contains('android:allowBackup="false"'));
   });
 
+  test('answers the question that save files depend on', () {
+    final activity = File(
+      'android/app/src/main/kotlin/com/vesperiumgame/vesperium/'
+      'MainActivity.kt',
+    ).readAsStringSync();
+    final folder = File('lib/data/save/private_folder.dart').readAsStringSync();
+    for (final name in const ['vesperium/files', 'privateFolder']) {
+      expect(activity, contains('"$name"'));
+      expect(folder, contains("'$name'"));
+    }
+  });
+
+  test('sound speaks the same language on both sides', () {
+    const folder = 'android/app/src/main/kotlin/com/vesperiumgame/vesperium';
+    final activity = File('$folder/MainActivity.kt').readAsStringSync();
+    final player = File('$folder/GameAudio.kt').readAsStringSync();
+    expect(activity, contains('"vesperium/audio"'));
+    for (final method in const [
+      'load',
+      'ambience',
+      'ambienceVolume',
+      'effect',
+      'sleep',
+      'wake',
+    ]) {
+      expect(player, contains('"$method" ->'));
+    }
+  });
+
   test('has a real application ID', () {
     final id = RegExp('applicationId = "([^"]+)"').firstMatch(gradle)?.group(1);
     expect(id, isNotNull);

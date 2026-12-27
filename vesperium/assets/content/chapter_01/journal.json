@@ -47,7 +47,8 @@
     },
     {
       "id": "C10",
-      "room": "reading_room"
+      "room": "reading_room",
+      "object": "lisle"
     },
     {
       "id": "C11",
@@ -86,7 +87,8 @@
     },
     {
       "id": "C18",
-      "room": "bindery"
+      "room": "bindery",
+      "object": "nerys"
     },
     {
       "id": "C19",
@@ -249,6 +251,13 @@
           },
           "certainty": "doubtful",
           "text": "c"
+        },
+        {
+          "when": {
+            "scene": "finale"
+          },
+          "certainty": "answered",
+          "text": "d"
         }
       ]
     },
@@ -294,6 +303,13 @@
           },
           "certainty": "doubtful",
           "text": "b"
+        },
+        {
+          "when": {
+            "scene": "finale"
+          },
+          "certainty": "answered",
+          "text": "c"
         }
       ]
     },
@@ -339,6 +355,32 @@
           },
           "certainty": "answered",
           "text": "b"
+        }
+      ]
+    },
+    {
+      "id": "evening",
+      "stages": [
+        {
+          "when": {
+            "clue": "C18"
+          },
+          "certainty": "open",
+          "text": "a"
+        },
+        {
+          "when": {
+            "clue": "C28"
+          },
+          "certainty": "doubtful",
+          "text": "b"
+        },
+        {
+          "when": {
+            "clue": "C32"
+          },
+          "certainty": "answered",
+          "text": "c"
         }
       ]
     }
@@ -405,6 +447,41 @@
             "clue": "C06"
           },
           "text": "b"
+        },
+        {
+          "when": {
+            "clue": "C10"
+          },
+          "text": "c"
+        },
+        {
+          "when": {
+            "clue": "C25"
+          },
+          "text": "d"
+        }
+      ]
+    },
+    {
+      "id": "nerys",
+      "notes": [
+        {
+          "when": {
+            "clue": "C18"
+          },
+          "text": "a"
+        },
+        {
+          "when": {
+            "clue": "C26"
+          },
+          "text": "b"
+        },
+        {
+          "when": {
+            "clue": "C32"
+          },
+          "text": "c"
         }
       ]
     }

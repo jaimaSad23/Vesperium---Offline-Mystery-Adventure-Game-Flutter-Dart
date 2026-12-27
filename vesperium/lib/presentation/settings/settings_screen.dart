@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vesperium/domain/settings/game_settings.dart';
+import 'package:vesperium/domain/sound/sounds.dart';
 import 'package:vesperium/presentation/common/library_page.dart';
 import 'package:vesperium/presentation/common/settings_scope.dart';
+import 'package:vesperium/presentation/common/sound_scope.dart';
 import 'package:vesperium/presentation/common/vesperium_buttons.dart';
 import 'package:vesperium/presentation/navigation/app_routes.dart';
 import 'package:vesperium/presentation/theme/vesperium_tokens.dart';
@@ -40,12 +42,16 @@ class SettingsScreen extends StatelessWidget {
             onChanged: (volume) => controller.preview(
               controller.value.copyWith(effectsVolume: volume),
             ),
-            onChangeEnd: (volume) =>
-                save(controller.value.copyWith(effectsVolume: volume)),
+            onChangeEnd: (volume) {
+              save(controller.value.copyWith(effectsVolume: volume));
+              playSound(context, SoundEffect.found);
+            },
           ),
           _SwitchRow(
             label: 'Mute all sound',
-            note: 'No puzzle needs sound.',
+            note:
+                'No puzzle needs sound. Your own music is left playing if it '
+                'was on before the game.',
             value: settings.muted,
             onChanged: (on) => save(settings.copyWith(muted: on)),
           ),
@@ -64,6 +70,19 @@ class SettingsScreen extends StatelessWidget {
                 ),
             ],
           ),
+          const SizedBox(height: VesperiumSpace.s),
+          _SwitchRow(
+            label: 'High contrast',
+            note: 'Brightens words and darkens what is behind them.',
+            value: settings.highContrast,
+            onChanged: (on) => save(settings.copyWith(highContrast: on)),
+          ),
+          _SwitchRow(
+            label: 'Speech at once',
+            note: 'Shows whole lines instead of letter by letter.',
+            value: settings.instantText,
+            onChanged: (on) => save(settings.copyWith(instantText: on)),
+          ),
           const _Heading('Comfort'),
           _SwitchRow(
             label: 'Reduce motion',
@@ -76,6 +95,12 @@ class SettingsScreen extends StatelessWidget {
             note: 'Marks everything in a room that you can examine.',
             value: settings.showObjects,
             onChanged: (on) => save(settings.copyWith(showObjects: on)),
+          ),
+          _SwitchRow(
+            label: 'Vibration',
+            note: 'A light touch when something in a puzzle moves.',
+            value: settings.vibration,
+            onChanged: (on) => save(settings.copyWith(vibration: on)),
           ),
           if (kDebugMode) ...[
             const _Heading('Development'),
@@ -181,7 +206,10 @@ class _SwitchRow extends StatelessWidget {
       title: Text(label, style: context.tokens.body),
       subtitle: Text(note, style: context.tokens.note),
       value: value,
-      onChanged: onChanged,
+      onChanged: (on) {
+        playSound(context, SoundEffect.press);
+        onChanged(on);
+      },
     );
   }
 }

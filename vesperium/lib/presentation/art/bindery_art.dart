@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:vesperium/presentation/art/character_art.dart';
 import 'package:vesperium/presentation/art/paint_tools.dart';
 import 'package:vesperium/presentation/art/room_props.dart';
 
@@ -26,6 +27,7 @@ void paintBindery(Canvas canvas) {
   _bottles(canvas);
   _sortingMat(canvas);
   _sewingFrame(canvas);
+  paintStandingNerys(canvas, 1458, 712);
   tableLamp(canvas, 1120, 612, 0.72, true);
 
   shine(canvas, const Offset(1120, 550), 420, 0xFFFFB95E, 0.56);
